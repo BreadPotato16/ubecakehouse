@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Admin - View Reservations</title>
+  <link rel="stylesheet" href="../style/base.css" />
+  <link rel="stylesheet" href="../style/orders.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="main-content">
+    <header class="topbar"><h2>Admin</h2></header>
+    <main class="page-content space-y-6">
+      <div>
+        <h2 style="font-size:24px; font-weight:700;">View Reservations</h2>
+        <p class="text-muted mt-2">Monitor and manage all customer reservations.</p>
+      </div>
+
+      <div class="filter-tabs" id="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="payment_confirmed">Reservation Confirmed</button>
+        <button class="filter-tab" data-filter="preparing">Preparing</button>
+        <button class="filter-tab" data-filter="ready">Ready</button>
+        <button class="filter-tab" data-filter="completed">Completed</button>
+        <button class="filter-tab" data-filter="cancelled">Cancelled</button>
+      </div>
+
+      <div class="flex gap-2" style="flex-wrap:wrap; align-items:end;">
+        <div>
+          <label class="form-label" for="orders-search">Search</label>
+          <input id="orders-search" type="search" class="form-input" placeholder="Search reservations..." />
+        </div>
+        <div>
+          <label class="form-label" for="orders-date-from">From</label>
+          <input id="orders-date-from" type="date" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label" for="orders-date-to">To</label>
+          <input id="orders-date-to" type="date" class="form-input" />
+        </div>
+        <button class="btn btn-outline" id="orders-apply-dates">Apply Date</button>
+        <button class="btn btn-ghost" id="orders-clear-dates">Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="orders-table">
+          <colgroup>
+            <col class="col-id" />
+            <col class="col-customer" />
+            <col class="col-payment" />
+            <col class="col-pickup" />
+            <col class="col-contact" />
+            <col class="col-status" />
+            <col class="col-created" />
+            <col class="col-total" />
+            <col class="col-action" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Reservation ID</th>
+              <th>Customer</th>
+              <th>Payment</th>
+              <th>Pickup</th>
+              <th>Contact</th>
+              <th>Status</th>
+              <th>Reservation Time</th>
+              <th>Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+      <div class="pagination-bar" id="orders-pagination"></div>
+    </main>
+  </div>
+</div>
+
+<script src="../style/layout-fixed.js"></script>
+<script src="../style/table-pagination.js"></script>
+<script>
+const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+  const badgeClass = {
+    payment_confirmed: 'badge badge-blue',
+    preparing: 'badge badge-yellow',
+    ready: 'badge badge-green',
+    completed: 'badge badge-gray',
+    awaiting_payment: 'badge badge-blue',
+    cancelled: 'badge badge-gray'
+  };
+const statusLabel = {
+  payment_confirmed: 'Reservation Confirmed',
+  preparing: 'Preparing',
+  ready: 'Ready',
+  completed: 'Completed',
+  awaiting_payment: 'Awaiting Payment',
+  cancelled: 'Cancelled'
+};
+let orders = [];
+let currentFilter = 'all';
+let currentOrdersPage = 1;
+const ordersPageSize = 10;
+
+function handleUnauthorized(message) {
+    if (message === 'Unauthorized. Please log in.') {
+      window.portalAuthStorage?.clearAuthState();
+      window.location.href = 'login.html';
+      return true;
+    }
+  return false;
+}
+
+function formatDate(value) {
+  const date = new Date(String(value).replace(' ', 'T'));
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function matchesSearch(values, query) {
+  if (!query) return true;
+  return values.join(' ').toLowerCase().includes(query);
+}
+
+function renderOrders() {
+  const body = document.getElementById('orders-body');
+  const search = document.getElementById('orders-search').value.trim().toLowerCase();
+  const list = (currentFilter === 'all' ? orders : orders.filter(order => order.status === currentFilter))
+    .filter(order => matchesSearch([
+      `CKH-${order.order_id}`,
+      order.first_name,
+      order.last_name,
+      order.email,
+      order.payment_method,
+      order.contact_number,
+      statusLabel[order.status] || order.status,
+      formatDate(order.pickup_datetime),
+      formatDate(order.created_at),
+      order.amount_paid
+    ], search));
+  const page = window.AdminTablePager.paginate(list, currentOrdersPage, ordersPageSize);
+  currentOrdersPage = page.currentPage;
+
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted);">No reservations found.</td></tr>';
+    window.AdminTablePager.render(document.getElementById('orders-pagination'), {
+      totalItems: 0,
+      totalPages: 1,
+      currentPage: 1,
+      start: 0,
+      end: 0
+    }, () => {});
+    return;
+  }
+
+  body.innerHTML = page.items.map(order => `
+    <tr>
+      <td style="font-weight:500;">CKH-${escapeHtml(order.order_id)}</td>
+      <td>${escapeHtml(`${order.first_name || ''} ${order.last_name || ''}`.trim() || 'N/A')}</td>
+      <td>${escapeHtml(order.payment_method || 'N/A')}</td>
+      <td>${escapeHtml(formatDate(order.pickup_datetime))}</td>
+      <td>${escapeHtml(order.contact_number || 'N/A')}</td>
+      <td><span class="${badgeClass[order.status] || 'badge badge-gray'}">${escapeHtml(statusLabel[order.status] || order.status)}</span></td>
+      <td style="color:var(--text-muted);">${formatDate(order.created_at)}</td>
+      <td>P${Number(order.amount_paid ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td><button type="button" class="btn btn-outline" onclick="showOrderDetails(${Number(order.order_id)})">Details</button></td>
+    </tr>
+  `).join('');
+
+  window.AdminTablePager.render(document.getElementById('orders-pagination'), page, nextPage => {
+    currentOrdersPage = nextPage;
+    renderOrders();
+  });
+}
+
+async function loadOrders() {
+  try {
+    const params = new URLSearchParams();
+    const dateFrom = document.getElementById('orders-date-from').value;
+    const dateTo = document.getElementById('orders-date-to').value;
+
+    if (currentFilter !== 'all') {
+      params.set('status', currentFilter);
+    }
+    if (dateFrom) {
+      params.set('date_from', dateFrom);
+    }
+    if (dateTo) {
+      params.set('date_to', dateTo);
+    }
+
+    const url = `${BASE_URL}/admin/orders/get.php${params.toString() ? `?${params.toString()}` : ''}`;
+    const response = await fetch(url, { credentials: 'same-origin' });
+    const data = await response.json();
+    if (data.status !== 'success') {
+      if (handleUnauthorized(data.message)) return;
+      throw new Error(data.message || 'Unable to load reservations.');
+    }
+    orders = data.orders || [];
+    currentOrdersPage = 1;
+    renderOrders();
+  } catch (error) {
+    console.error(error);
+    document.getElementById('orders-body').innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-muted);">Unable to load reservations right now.</td></tr>';
+  }
+};
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function updateOrderStatus(orderId, status) {
+  const formData = new FormData();
+  formData.append('order_id', orderId);
+  formData.append('status', status);
+  const response = await fetch(`${BASE_URL}/admin/orders/update-status.php`, {
+    method: 'POST',
+    body: formData,
+    credentials: 'same-origin'
+  });
+  const data = await response.json();
+  if (data.status !== 'success') {
+    if (handleUnauthorized(data.message)) return false;
+    await Swal.fire({ icon: 'error', title: 'Update Failed', text: data.message || 'Unable to update reservation.', confirmButtonColor: '#6f2da8' });
+    return false;
+  }
+  await Swal.fire({ icon: 'success', title: 'Updated', text: data.message || 'Reservation updated.', confirmButtonColor: '#6f2da8' });
+  await loadOrders();
+  return true;
+}
+
+async function showOrderDetails(orderId) {
+  const order = orders.find(item => Number(item.order_id) === Number(orderId));
+  if (!order) return;
+
+  const items = (order.items || []).map(item => escapeHtml(`${item.layer || 'N/A'} / ${item.frosting || 'N/A'} / ${item.finish || 'N/A'}`)).join('<br>') || 'N/A';
+  const canHandleCancellation = Number(order.cancellation_requested || 0) && order.status === 'payment_confirmed';
+  const result = await Swal.fire({
+    title: `CKH-${escapeHtml(order.order_id)}`,
+    html: `
+      <div style="text-align:left;line-height:1.8;">
+        <p><strong>Customer:</strong> ${escapeHtml(`${order.first_name || ''} ${order.last_name || ''}`.trim())}</p>
+        <p><strong>Email:</strong> ${escapeHtml(order.email || 'N/A')}</p>
+        <p><strong>Contact:</strong> ${escapeHtml(order.contact_number || 'N/A')}</p>
+        <p><strong>Pickup:</strong> ${escapeHtml(formatDate(order.pickup_datetime))}</p>
+        <p><strong>Status:</strong> ${escapeHtml(statusLabel[order.status] || order.status)}</p>
+        <p><strong>Items:</strong><br>${items}</p>
+        <p><strong>Special Request:</strong> ${escapeHtml(order.special_request || 'N/A')}</p>
+        ${Number(order.cancellation_requested || 0) ? `<p><strong>Cancellation Reason:</strong> ${escapeHtml(order.cancellation_reason || 'No reason provided')}</p>` : ''}
+      </div>
+    `,
+    showCancelButton: canHandleCancellation,
+    showDenyButton: canHandleCancellation,
+    showConfirmButton: true,
+    confirmButtonText: canHandleCancellation ? 'Approve Cancellation' : 'Close',
+    denyButtonText: 'Reject Cancellation',
+    cancelButtonText: 'Close',
+    confirmButtonColor: canHandleCancellation ? '#dc2626' : '#6f2da8',
+    denyButtonColor: '#6f2da8'
+  });
+
+  if (!canHandleCancellation) return;
+  if (result.isConfirmed) {
+    await updateOrderStatus(order.order_id, 'cancelled');
+  } else if (result.isDenied) {
+    await updateOrderStatus(order.order_id, 'cancellation_rejected');
+  }
+}
+
+document.getElementById('filter-tabs').addEventListener('click', event => {
+  const button = event.target.closest('.filter-tab');
+  if (!button) return;
+  document.querySelectorAll('.filter-tab').forEach(tab => tab.classList.remove('active'));
+  button.classList.add('active');
+  currentFilter = button.dataset.filter;
+  currentOrdersPage = 1;
+  loadOrders();
+});
+
+document.getElementById('orders-apply-dates').addEventListener('click', () => loadOrders());
+document.getElementById('orders-clear-dates').addEventListener('click', () => {
+  document.getElementById('orders-date-from').value = '';
+  document.getElementById('orders-date-to').value = '';
+  loadOrders();
+});
+document.getElementById('orders-search').addEventListener('input', () => {
+  currentOrdersPage = 1;
+  renderOrders();
+});
+
+loadOrders();
+if (window.setupAdminAutoRefresh) {
+  window.setupAdminAutoRefresh(loadOrders);
+}
+</script>
+</body>
+</html>

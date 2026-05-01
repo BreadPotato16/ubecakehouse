@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse – Payment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style/payment-style/payment.css" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+  <nav>
+    <div class="nav-logo">C</div>
+    <span>UbeCakeHouse</span>
+  </nav>
+
+  <div class="page">
+    <button class="back-btn" onclick="history.back()">&#8592; Back</button>
+
+    <div class="grid">
+
+      <!-- LEFT: Reservation Summary -->
+      <div class="card">
+        <div class="card-title">Reservation Summary</div>
+        <div class="card-sub">Review your cake details</div>
+
+        <div class="order-rows">
+          <div class="order-row">
+            <span class="order-label">Cake Type</span>
+            <span class="order-value">Custom Ube Cake</span>
+          </div>
+          <div class="order-row">
+            <span class="order-label">Layers</span>
+            <span class="order-value" id="summary-layers">3 Layers</span>
+          </div>
+          <div class="order-row">
+            <span class="order-label">Frosting</span>
+            <span class="order-value" id="summary-frosting">Classic Ube</span>
+          </div>
+          <div class="order-row">
+            <span class="order-label">Finish</span>
+            <span class="order-value" id="summary-finish">Smooth Frosting</span>
+          </div>
+        </div>
+
+        <div class="order-row" id="special-request-row" style="display:none;">
+          <span class="order-label">Special Request</span>
+          <span class="order-value" id="summary-request"></span>
+        </div>
+
+        <div class="order-row">
+          <span class="order-label">Pickup Schedule</span>
+          <span class="order-value" id="summary-pickup">Choose a schedule</span>
+        </div>
+
+        <div class="total-row">
+          <span class="total-label">Total Amount</span>
+          <span class="total-price" id="summary-total">₱590</span>
+        </div>
+
+        <div class="note-box">
+          <strong>Note:</strong> Payment is 100% upfront. No cash accepted on pickup.
+        </div>
+
+        <div class="note-box">
+          <strong>Pickup only:</strong> UbeCakeHouse does not offer delivery. Please arrive during your selected pickup schedule.
+        </div>
+
+        <div class="note-box">
+          <strong>Demo Notice:</strong> This payment page is for school project demonstration only and does not process a real GCash or Maya transaction.
+        </div>
+      </div>
+
+      <!-- RIGHT: Payment Method -->
+        <div class="card">
+          <div class="card-title">Payment Method</div>
+          <div class="card-sub">Choose a demo payment method</div>
+
+        <div class="payment-options">
+          <div class="pay-option selected" data-method="GCash" onclick="selectMethod(this)">
+            <div class="radio-dot"></div>
+              <div class="pay-icon">💙</div>
+              <div>
+                <div class="pay-name">GCash</div>
+                <div class="pay-desc">Demo GCash payment option</div>
+              </div>
+            </div>
+          <div class="pay-option" data-method="Maya" onclick="selectMethod(this)">
+            <div class="radio-dot"></div>
+              <div class="pay-icon">💚</div>
+              <div>
+                <div class="pay-name">Maya</div>
+                <div class="pay-desc">Demo Maya payment option</div>
+              </div>
+            </div>
+        </div>
+
+        <div class="checkout-fields">
+          <div class="checkout-field">
+            <label for="pickup-datetime">Pickup Date & Time</label>
+            <input type="datetime-local" id="pickup-datetime" />
+          </div>
+          <div class="checkout-field">
+            <label for="contact-number">Contact Number</label>
+            <input type="tel" id="contact-number" placeholder="09123456789" autocomplete="tel" />
+          </div>
+        </div>
+
+        <a href="payment-success.html" class="pay-btn">
+          Pay <span id="btn-amount">₱590</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+
+    // Load order data from localStorage
+    const pendingOrderJson = localStorage.getItem('pending_order');
+
+    if (!pendingOrderJson) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'No Reservation Found',
+        text: 'Please build a cake first.',
+        confirmButtonColor: '#6f2da8'
+      }).then(() => {
+        window.location.href = 'buildcake.html';
+      });
+    }
+
+    const pendingOrder = JSON.parse(pendingOrderJson);
+
+    let selectedMethod = 'gcash';
+    const pickupInput = document.getElementById('pickup-datetime');
+    const contactInput = document.getElementById('contact-number');
+
+    // Populate summary
+    document.getElementById('summary-layers').textContent = pendingOrder.layers + ' Layer' + (pendingOrder.layers > 1 ? 's' : '');
+    document.getElementById('summary-frosting').textContent = pendingOrder.frosting_name || 'Custom Frosting';
+    document.getElementById('summary-finish').textContent = pendingOrder.finish_name || 'Custom Finish';
+    document.getElementById('summary-total').textContent = '₱' + pendingOrder.total_price.toLocaleString();
+    document.getElementById('btn-amount').textContent = '₱' + pendingOrder.total_price.toLocaleString();
+
+    if (pendingOrder.special_request) {
+      document.getElementById('summary-request').textContent = pendingOrder.special_request;
+      document.getElementById('special-request-row').style.display = 'flex';
+    }
+
+    function toDatetimeLocalValue(date) {
+      const pad = value => String(value).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function formatPickupLabel(value) {
+      if (!value) return 'Choose a schedule';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return 'Choose a schedule';
+      return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function isValidPhilippineMobileNumber(value) {
+      return /^(09\d{9}|\+639\d{9})$/.test(String(value || '').replace(/[\s-]+/g, ''));
+    }
+
+    function getPickupValidationMessage() {
+      const pickupDate = new Date(pickupInput.value);
+      const minPickup = pickupInput.min ? new Date(pickupInput.min) : new Date();
+      const maxPickup = pickupInput.max ? new Date(pickupInput.max) : null;
+      if (!pickupInput.value || Number.isNaN(pickupDate.getTime()) || pickupDate < minPickup) {
+        return 'Please choose a pickup date and time from tomorrow onward.';
+      }
+
+      if (maxPickup && pickupDate > maxPickup) {
+        return 'Pickup schedule can only be up to 5 days from now.';
+      }
+
+      const minutes = pickupDate.getHours() * 60 + pickupDate.getMinutes();
+      if (minutes < 9 * 60 || minutes > 18 * 60) {
+        return 'Pickup time must be between 9:00 AM and 6:00 PM.';
+      }
+
+      return '';
+    }
+
+    function setDefaultPickupSchedule() {
+      const minPickup = new Date();
+      minPickup.setDate(minPickup.getDate() + 1);
+      minPickup.setHours(9, 0, 0, 0);
+
+      pickupInput.min = toDatetimeLocalValue(minPickup);
+      const maxPickup = new Date();
+      maxPickup.setDate(maxPickup.getDate() + 5);
+      maxPickup.setHours(18, 0, 0, 0);
+      pickupInput.max = toDatetimeLocalValue(maxPickup);
+      pickupInput.value = pendingOrder.pickup_datetime || toDatetimeLocalValue(minPickup);
+      pickupInput.step = '900';
+      document.getElementById('summary-pickup').textContent = formatPickupLabel(pickupInput.value);
+    }
+
+    async function prefillCustomerContact() {
+      const storedContact = localStorage.getItem('contact_number') || pendingOrder.contact_number || '';
+      if (storedContact) {
+        contactInput.value = storedContact;
+        return;
+      }
+
+      try {
+        const customerId = pendingOrder.customer_id || localStorage.getItem('customer_id');
+        if (!customerId) return;
+        const response = await fetch(`${BASE_URL}/customers/profile.php?customer_id=${encodeURIComponent(customerId)}`);
+        const data = await response.json();
+        if (data.status === 'success' && data.profile && data.profile.contact_number) {
+          contactInput.value = data.profile.contact_number;
+          localStorage.setItem('contact_number', data.profile.contact_number);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    pickupInput.addEventListener('change', () => {
+      document.getElementById('summary-pickup').textContent = formatPickupLabel(pickupInput.value);
+    });
+
+    setDefaultPickupSchedule();
+    prefillCustomerContact();
+
+    function selectMethod(el) {
+      document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedMethod = el.dataset.method.toLowerCase();
+    }
+
+    async function startPayment() {
+      const payBtn = document.querySelector('.pay-btn');
+      if (payBtn) payBtn.style.pointerEvents = 'none';
+
+      const contactNumber = contactInput.value.trim();
+      const pickupMessage = getPickupValidationMessage();
+
+      if (pickupMessage) {
+        if (payBtn) payBtn.style.pointerEvents = 'auto';
+        await Swal.fire({
+          icon: 'warning',
+          title: 'Pickup Schedule Required',
+          text: pickupMessage,
+          confirmButtonColor: '#6f2da8'
+        });
+        return;
+      }
+
+      if (!contactNumber || !isValidPhilippineMobileNumber(contactNumber)) {
+        if (payBtn) payBtn.style.pointerEvents = 'auto';
+        await Swal.fire({
+          icon: 'warning',
+          title: 'Valid Contact Number Required',
+          text: 'Enter a valid Philippine mobile number, e.g. 09123456789.',
+          confirmButtonColor: '#6f2da8'
+        });
+        contactInput.focus();
+        return;
+      }
+
+      // Show processing
+      Swal.fire({
+        title: 'Processing Demo Payment…',
+        text: `Please wait while we simulate payment confirmation via ${document.querySelector('.pay-option.selected .pay-name').textContent}.`,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const formData = new FormData();
+        formData.append('customer_id', pendingOrder.customer_id);
+        formData.append('layer_id', pendingOrder.layer_id);
+        formData.append('frosting_id', pendingOrder.frosting_id);
+        formData.append('finish_id', pendingOrder.finish_id);
+        formData.append('payment_method', selectedMethod);
+        formData.append('special_request', pendingOrder.special_request || '');
+        formData.append('pickup_datetime', pickupInput.value);
+        formData.append('contact_number', contactNumber);
+
+        const response = await fetch(`${BASE_URL}/customers/orders/create.php`, {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+          localStorage.setItem('last_order_id', data.order_id);
+          pendingOrder.pickup_datetime = pickupInput.value;
+          pendingOrder.pickup_label = formatPickupLabel(pickupInput.value);
+          pendingOrder.contact_number = contactNumber;
+          localStorage.setItem('contact_number', contactNumber);
+          localStorage.setItem('pending_order', JSON.stringify(pendingOrder));
+
+          window.location.href = 'payment-success.html';
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Demo Payment Failed',
+        text: data.message || 'Failed to create the demo reservation.',
+            confirmButtonColor: '#6f2da8'
+          });
+        }
+      } catch (error) {
+        console.error(error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops!',
+          text: 'Error processing the demo payment. Please try again.',
+          confirmButtonColor: '#6f2da8'
+        });
+      } finally {
+        if (payBtn) payBtn.style.pointerEvents = 'auto';
+      }
+    }
+
+    // Attach payment button handler
+    document.addEventListener('DOMContentLoaded', () => {
+      const payBtn = document.querySelector('.pay-btn');
+      if (payBtn) {
+        payBtn.onclick = (e) => {
+          e.preventDefault();
+          startPayment();
+        };
+      }
+    });
+  </script>
+</body>
+
+</html>

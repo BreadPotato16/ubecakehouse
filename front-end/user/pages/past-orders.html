@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Past Reservations - UbeCakeHouse</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/dashboard-style/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+  <nav>
+    <a href="dashboard.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+    <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-right" id="nav-menu">
+      <a href="buildcake.html" class="nav-order-btn">Reserve Now</a>
+      <a href="profile.html" class="nav-user">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span id="nav-display-name">User</span>
+      </a>
+    </div>
+  </nav>
+  <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation"></button>
+
+  <main>
+    <div class="greeting">
+      <div class="greeting-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1" />
+          <rect x="2" y="11" width="20" height="7" rx="2" />
+          <path d="M7 11V7a2 2 0 0 1 4 0v4M13 11V7a2 2 0 0 1 4 0v4" />
+          <line x1="12" y1="4" x2="12" y2="2" />
+        </svg>
+      </div>
+      <h1>Past Reservations</h1>
+      <p>Completed and closed reservations from your UbeCakeHouse account.</p>
+    </div>
+
+    <section class="orders-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Reservation History</h2>
+          <p class="section-sub">Your finished reservations are saved here for easy review.</p>
+        </div>
+        <a href="dashboard.html" class="summary-action">Back to Dashboard</a>
+      </div>
+
+      <div id="past-orders"></div>
+
+      <div id="empty-state" class="status-card" style="display: none;">
+        <div class="status-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="11" width="20" height="7" rx="2" />
+            <path d="M7 11V7a2 2 0 0 1 4 0v4M13 11V7a2 2 0 0 1 4 0v4" />
+            <line x1="12" y1="4" x2="12" y2="2" />
+          </svg>
+        </div>
+        <div class="empty-title">No past reservations yet</div>
+        <div class="status-desc">Completed reservations will show up here after they have been picked up.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    function getCustomerId() {
+      const storedCustomerId = localStorage.getItem('customer_id');
+      if (storedCustomerId) {
+        return storedCustomerId;
+      }
+      return null;
+    }
+
+    const customerId = getCustomerId();
+    const firstName = localStorage.getItem('first_name');
+    const navMenuToggle = document.getElementById('nav-menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navOverlay = document.getElementById('nav-overlay');
+
+    if (!customerId) {
+      Swal.fire({ icon: 'warning', title: 'Login Required', text: 'Please log in first', confirmButtonColor: '#6f2da8' });
+      window.location.href = 'log-in.html';
+    }
+
+    document.getElementById('nav-display-name').textContent = firstName || 'User';
+
+    function setNavOpen(isOpen) {
+      document.body.classList.toggle('nav-open', isOpen);
+      navMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      setNavOpen(false);
+    }
+
+    navMenuToggle.addEventListener('click', () => {
+      setNavOpen(!document.body.classList.contains('nav-open'));
+    });
+
+    navOverlay.addEventListener('click', closeNavMenu);
+    navMenu.querySelectorAll('a, button').forEach(item => item.addEventListener('click', closeNavMenu));
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeNavMenu();
+      }
+    });
+    let isLoadingPastOrders = false;
+    let refreshTimer = null;
+
+    async function loadPastOrders() {
+      if (isLoadingPastOrders) return;
+      isLoadingPastOrders = true;
+
+      try {
+        const response = await fetch(`${BASE_URL}/customers/orders/get.php`);
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          throw new Error(data.message || 'Failed to load orders');
+        }
+
+        const orders = (data.orders || []).filter(order => ['completed', 'cancelled'].includes(order.status));
+
+        if (!orders.length) {
+          document.getElementById('past-orders').innerHTML = '';
+          document.getElementById('empty-state').style.display = 'block';
+          return;
+        }
+
+        document.getElementById('empty-state').style.display = 'none';
+        renderOrders(orders);
+      } catch (error) {
+        console.error(error);
+        Swal.fire({ icon: 'error', title: 'Load Failed', text: 'Error loading your past reservations.', confirmButtonColor: '#6f2da8' });
+      } finally {
+        isLoadingPastOrders = false;
+        scheduleRefresh();
+      }
+    }
+
+    function formatStatus(status) {
+      const statusMessages = {
+        'completed': 'Reservation Complete',
+        'cancelled': 'Reservation Cancelled'
+      };
+      return statusMessages[status] || status;
+    }
+
+    function renderOrders(orders) {
+      const container = document.getElementById('past-orders');
+      container.innerHTML = '';
+
+      orders.forEach(order => {
+        const card = document.createElement('div');
+        card.className = 'order-summary-card';
+        const orderDateLabel = new Date(order.created_at.replace(" ", "T")).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        const orderStatusClass = String(order.status || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+        const orderSummaryLabel = (order.items || []).map(item => `${item.layer} • ${item.frosting} • ${item.finish}`).join(', ');
+        const orderTotalLabel = `₱${Number(order.total_amount || 0).toLocaleString()}`;
+        card.innerHTML = `
+          <div class="order-summary-header">
+            <div>
+              <div class="order-id">Reservation #${escapeHtml(order.order_id)}</div>
+              <div class="order-date">${escapeHtml(orderDateLabel)}</div>
+            </div>
+            <div class="order-status-badge ${escapeHtml(orderStatusClass)}">${escapeHtml(formatStatus(order.status))}</div>
+          </div>
+          <div class="order-summary-body">
+            <div class="order-summary-line">${escapeHtml(orderSummaryLabel)}</div>
+            <div class="order-summary-total">${escapeHtml(orderTotalLabel)}</div>
+          </div>
+          ${order.special_request ? `
+          <div class="order-special-request">
+            <span><strong>Special Request:</strong> ${escapeHtml(order.special_request)}</span>
+          </div>` : ''}
+          <a class="summary-action" href="order-details.html?order_id=${encodeURIComponent(order.order_id)}">View Reservation Details</a>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function scheduleRefresh(delay = 10000) {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        if (!document.hidden) {
+          loadPastOrders();
+        } else {
+          scheduleRefresh();
+        }
+      }, delay);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        loadPastOrders();
+      }
+    });
+
+    loadPastOrders();
+  </script>
+</body>
+
+</html>

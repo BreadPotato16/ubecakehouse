@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Admin - Demo Revenue</title>
+  <link rel="stylesheet" href="../style/base.css" />
+  <link rel="stylesheet" href="../style/revenue.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="main-content">
+    <header class="topbar"><h2>Admin</h2></header>
+    <main class="page-content space-y-6">
+      <div class="flex items-center justify-between" style="flex-wrap:wrap; gap:12px;">
+        <div>
+      <h2 style="font-size:24px; font-weight:700;">Demo Revenue</h2>
+      <p class="text-muted" style="margin-top:8px;">This page shows school project demo revenue and demo transactions only.</p>
+          <p class="text-muted mt-2">Track sales performance and payment methods.</p>
+        </div>
+        <div class="flex gap-2" style="flex-wrap:wrap; align-items:end;">
+          <div>
+            <label class="form-label" for="revenue-date-from">From</label>
+            <input id="revenue-date-from" type="date" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label" for="revenue-date-to">To</label>
+            <input id="revenue-date-to" type="date" class="form-input" />
+          </div>
+          <button class="btn btn-outline" id="revenue-apply-dates">Apply Date</button>
+          <button class="btn btn-ghost" id="revenue-clear-dates">Clear</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+      <div class="card"><p class="text-muted text-sm mb-2">Demo Revenue</p><p class="rev-stat" id="total-revenue" style="color:var(--primary);">P0</p></div>
+        <div class="card"><p class="text-muted text-sm mb-2">GCash</p><p class="rev-stat" id="gcash-revenue" style="color:#3b82f6;">P0</p></div>
+        <div class="card"><p class="text-muted text-sm mb-2">Maya</p><p class="rev-stat" id="maya-revenue" style="color:#22c55e;">P0</p></div>
+      <div class="card"><p class="text-muted text-sm mb-2">Demo Transactions</p><p class="rev-stat" id="transactions-count" style="color:var(--text-dark);">0</p></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:2fr 1fr; gap:24px; align-items:start;">
+        <div class="card">
+      <h3 style="font-size:16px; font-weight:600; margin-bottom:16px;">Demo Revenue Trend</h3>
+          <canvas id="revenue-chart" height="100"></canvas>
+        </div>
+        <div class="card">
+          <h3 style="font-size:16px; font-weight:600; margin-bottom:16px;">Payment Methods</h3>
+          <canvas id="payment-chart" height="160"></canvas>
+          <div class="pie-legend" id="payment-legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center justify-between mb-4" style="flex-wrap:wrap; gap:12px;">
+          <h3 style="font-size:18px; font-weight:600;">Transaction History</h3>
+          <div class="flex gap-2" style="flex-wrap:wrap;">
+            <input id="transaction-search" type="search" class="form-input" placeholder="Search transactions..." style="width:220px;" />
+            <select id="payment-filter" class="form-select" style="width:auto;">
+              <option value="all">All Methods</option>
+              <option value="gcash">GCash</option>
+              <option value="maya">Maya</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap" style="border:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Date</th>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Method</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody id="txn-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar" id="transactions-pagination"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../style/layout-fixed.js"></script>
+<script src="../style/table-pagination.js"></script>
+<script>
+const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+let transactions = [];
+let revenueChart = null;
+let paymentChart = null;
+let currentTransactionPage = 1;
+const transactionsPageSize = 10;
+
+function handleUnauthorized(message) {
+    if (message === 'Unauthorized. Please log in.') {
+      window.portalAuthStorage?.clearAuthState();
+      window.location.href = 'login.html';
+      return true;
+    }
+  return false;
+}
+
+function formatPeso(value) {
+  return `P${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function formatDate(value) {
+  const date = new Date(String(value).replace(' ', 'T'));
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function renderTransactions() {
+  const filter = document.getElementById('payment-filter').value;
+  const search = document.getElementById('transaction-search').value.trim().toLowerCase();
+  const list = (filter === 'all' ? transactions : transactions.filter(item => item.payment_method === filter))
+    .filter(item => !search || [
+      `TXN-${item.order_id}`,
+      `CKH-${item.order_id}`,
+      item.first_name,
+      item.last_name,
+      item.payment_method,
+      formatPeso(item.amount_paid),
+      formatDate(item.created_at)
+    ].join(' ').toLowerCase().includes(search));
+  const body = document.getElementById('txn-body');
+  const page = window.AdminTablePager.paginate(list, currentTransactionPage, transactionsPageSize);
+  currentTransactionPage = page.currentPage;
+
+  if (!list.length) {
+    body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">No transactions found.</td></tr>';
+    window.AdminTablePager.render(document.getElementById('transactions-pagination'), {
+      totalItems: 0,
+      totalPages: 1,
+      currentPage: 1,
+      start: 0,
+      end: 0
+    }, () => {});
+    return;
+  }
+
+  body.innerHTML = page.items.map(item => `
+    <tr>
+      <td style="font-weight:500;">TXN-${item.order_id}</td>
+      <td style="color:var(--text-muted);">${formatDate(item.created_at)}</td>
+      <td>CKH-${item.order_id}</td>
+      <td>${item.first_name} ${item.last_name}</td>
+      <td><span class="badge ${item.payment_method === 'gcash' ? 'badge-blue' : 'badge-green'}">${item.payment_method === 'gcash' ? 'GCash' : 'Maya'}</span></td>
+      <td style="font-weight:600;">${formatPeso(item.amount_paid)}</td>
+    </tr>
+  `).join('');
+
+  window.AdminTablePager.render(document.getElementById('transactions-pagination'), page, nextPage => {
+    currentTransactionPage = nextPage;
+    renderTransactions();
+  });
+}
+
+async function loadRevenue() {
+  try {
+    const params = new URLSearchParams();
+    const dateFrom = document.getElementById('revenue-date-from').value;
+    const dateTo = document.getElementById('revenue-date-to').value;
+    if (dateFrom) {
+      params.set('date_from', dateFrom);
+    }
+    if (dateTo) {
+      params.set('date_to', dateTo);
+    }
+    const response = await fetch(`${BASE_URL}/admin/revenue.php${params.toString() ? `?${params.toString()}` : ''}`, { credentials: 'same-origin' });
+    const data = await response.json();
+    if (data.status !== 'success') {
+      if (handleUnauthorized(data.message)) return;
+      if (data.message === 'Access denied.') {
+        window.location.href = 'dashboard.html';
+        return;
+      }
+      throw new Error(data.message || 'Unable to load revenue.');
+    }
+
+    document.getElementById('total-revenue').textContent = formatPeso(data.summary.total_revenue);
+    document.getElementById('gcash-revenue').textContent = formatPeso(data.summary.gcash_revenue);
+    document.getElementById('maya-revenue').textContent = formatPeso(data.summary.maya_revenue);
+    document.getElementById('transactions-count').textContent = data.summary.transactions;
+
+    const trendLabels = (data.trend || []).map(item => item.period_label);
+    const trendValues = (data.trend || []).map(item => Number(item.revenue || 0));
+    const revenueCtx = document.getElementById('revenue-chart').getContext('2d');
+    if (revenueChart) revenueChart.destroy();
+    revenueChart = new Chart(revenueCtx, {
+      type: 'line',
+      data: {
+        labels: trendLabels,
+        datasets: [{
+          label: 'Revenue',
+          data: trendValues,
+          borderColor: '#6b21a8',
+          backgroundColor: 'rgba(107,33,168,.08)',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.35,
+          pointBackgroundColor: '#6b21a8'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { ticks: { callback: value => `P${Number(value).toLocaleString()}` } } }
+      }
+    });
+
+    const paymentCtx = document.getElementById('payment-chart').getContext('2d');
+    if (paymentChart) paymentChart.destroy();
+    paymentChart = new Chart(paymentCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['GCash', 'Maya'],
+        datasets: [{
+          data: [Number(data.summary.gcash_revenue || 0), Number(data.summary.maya_revenue || 0)],
+          backgroundColor: ['#3b82f6', '#22c55e'],
+          borderWidth: 0
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    document.getElementById('payment-legend').innerHTML = `
+      <div class="pie-legend-item"><span class="pie-dot" style="background:#3b82f6;"></span> GCash</div>
+      <div class="pie-legend-item"><span class="pie-dot" style="background:#22c55e;"></span> Maya</div>
+    `;
+
+    transactions = data.transactions || [];
+    currentTransactionPage = 1;
+    renderTransactions();
+  } catch (error) {
+    console.error(error);
+    document.getElementById('txn-body').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Unable to load revenue data right now.</td></tr>';
+  }
+}
+
+document.getElementById('payment-filter').addEventListener('change', () => {
+  currentTransactionPage = 1;
+  renderTransactions();
+});
+document.getElementById('transaction-search').addEventListener('input', () => {
+  currentTransactionPage = 1;
+  renderTransactions();
+});
+document.getElementById('revenue-apply-dates').addEventListener('click', () => loadRevenue());
+document.getElementById('revenue-clear-dates').addEventListener('click', () => {
+  document.getElementById('revenue-date-from').value = '';
+  document.getElementById('revenue-date-to').value = '';
+  loadRevenue();
+});
+loadRevenue();
+if (window.setupAdminAutoRefresh) {
+  window.setupAdminAutoRefresh(loadRevenue);
+}
+</script>
+</body>
+</html>

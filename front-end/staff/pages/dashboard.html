@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Dashboard - UbeCakeHouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style/dashboard-style/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <span class="nav-title">Staff Dashboard</span>
+      <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-actions" id="nav-menu">
+        <span class="nav-user" id="nav-user-label">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Staff Member
+        </span>
+        <button class="btn btn-outline" onclick="window.location.href='manage-menu.html'">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Manage Menu
+        </button>
+        <button class="btn btn-outline" onclick="window.location.href='sales-report.html'">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/></svg>
+          Sales Report
+        </button>
+        <button class="btn btn-outline" onclick="window.location.href='profile.html'">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </button>
+        <button class="btn btn-danger" id="logoutBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log Out
+        </button>
+      </div>
+    </div>
+  </nav>
+  <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation"></button>
+
+  <main class="main">
+    <div class="page-heading">
+      <h2>Reservation Management</h2>
+      <p>Start from the action summary, then open the matching list below.</p>
+    </div>
+
+    <section class="staff-summary" aria-label="Reservation action summary">
+      <button class="summary-card summary-alert" type="button" data-status-filter="payment_confirmed" data-summary-focus="cancellation">
+        <span class="summary-label">Cancellation Requests</span>
+        <strong id="summaryCancellation">0</strong>
+        <span class="summary-help">Approve or reject first</span>
+      </button>
+      <button class="summary-card" type="button" data-status-filter="payment_confirmed">
+        <span class="summary-label">Confirmed</span>
+        <strong id="summaryConfirmed">0</strong>
+        <span class="summary-help">Ready to start</span>
+      </button>
+      <button class="summary-card" type="button" data-status-filter="preparing">
+        <span class="summary-label">Preparing</span>
+        <strong id="summaryPreparing">0</strong>
+        <span class="summary-help">Mark ready when done</span>
+      </button>
+      <button class="summary-card" type="button" data-status-filter="ready">
+        <span class="summary-label">Ready</span>
+        <strong id="summaryReady">0</strong>
+        <span class="summary-help">Complete after pickup</span>
+      </button>
+    </section>
+
+    <div class="tab-bar">
+      <button id="tabActive" class="btn btn-purple" onclick="showTab('active')">
+        Active Reservations (<span id="activeCount">0</span>)
+      </button>
+      <button id="tabArchive" class="btn btn-outline" onclick="showTab('archive')">
+        Archive (<span id="archiveCount">0</span>)
+      </button>
+    </div>
+
+    <div id="activeFilter" class="filter-bar">
+      <label for="statusFilter">Show staff task:</label>
+      <select id="statusFilter" onchange="loadOrders()">
+        <option value="all">All Reservations</option>
+        <option value="payment_confirmed">Confirmed - start preparing</option>
+        <option value="preparing">Preparing - mark ready</option>
+        <option value="ready">Ready - complete pickup</option>
+      </select>
+      <span class="filter-count" id="filteredCount">0 reservation(s)</span>
+    </div>
+
+    <div id="archiveFilter" class="filter-bar hidden">
+      <label for="dateFilter">Filter by Date:</label>
+      <input type="date" id="dateFilter" onchange="loadOrders()" />
+      <button class="btn btn-ghost" id="clearDateBtn" onclick="clearDate()" style="display:none">Clear Filter</button>
+      <span class="filter-count" id="archiveCount2">0 reservation(s)</span>
+    </div>
+
+    <div id="orderList" class="order-list"></div>
+
+    <div class="receipt-card" id="staff-receipt-card" hidden aria-hidden="true">
+      <div class="receipt-header">
+        <div class="receipt-shop">UbeCakeHouse</div>
+        <div class="receipt-kind">Reservation Receipt</div>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-line">
+        <span class="receipt-label">Reservation Number</span>
+        <span class="receipt-value" id="receipt-order-number">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Date Issued</span>
+        <span class="receipt-value" id="receipt-date-issued">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Pickup Date</span>
+        <span class="receipt-value" id="receipt-pickup-date">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Customer Name</span>
+        <span class="receipt-value" id="receipt-customer-name">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Staff Name</span>
+        <span class="receipt-value" id="receipt-staff-name">Processing...</span>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-line">
+        <span class="receipt-label">Layer</span>
+        <span class="receipt-value" id="receipt-layer">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Frosting</span>
+        <span class="receipt-value" id="receipt-frosting">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Finish</span>
+        <span class="receipt-value" id="receipt-finish">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Special Request</span>
+        <span class="receipt-value" id="receipt-special-request">Processing...</span>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-line receipt-total">
+        <span class="receipt-label">Amount Paid</span>
+        <span class="receipt-value" id="receipt-amount-paid">Processing...</span>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <p class="receipt-thanks">Thank you for reserving with UbeCakeHouse!</p>
+      <p class="receipt-note">No real payment was processed. School project demo.</p>
+      <p class="receipt-location">Pickup Location: UbeCakeHouse Bakery, Tangub City</p>
+    </div>
+  </main>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const statusFilter = document.getElementById('statusFilter');
+    const dateFilter = document.getElementById('dateFilter');
+    const clearDateBtn = document.getElementById('clearDateBtn');
+    const orderList = document.getElementById('orderList');
+    const staffReceiptCard = document.getElementById('staff-receipt-card');
+    const navUserLabel = document.getElementById('nav-user-label');
+    const navMenuToggle = document.getElementById('nav-menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navOverlay = document.getElementById('nav-overlay');
+    const summaryCards = document.querySelectorAll('.summary-card');
+
+    let currentTab = 'active';
+    let allActiveOrders = [];
+    let activeOrders = [];
+    let archivedOrders = [];
+    let isLoadingOrders = false;
+    let isSyncingProfile = false;
+    let refreshTimer = null;
+    let isPrintingReceipt = false;
+    const statusUpdatesInProgress = new Set();
+
+    const staffFirstName = localStorage.getItem('staff_first_name') || '';
+    const staffLastName = localStorage.getItem('staff_last_name') || '';
+    const fullStaffName = [staffFirstName, staffLastName].filter(Boolean).join(' ');
+    if (fullStaffName) {
+      navUserLabel.lastChild.textContent = ` ${fullStaffName}`;
+    }
+
+    function setNavOpen(isOpen) {
+      document.body.classList.toggle('nav-open', isOpen);
+      navMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      setNavOpen(false);
+    }
+
+    navMenuToggle.addEventListener('click', () => {
+      setNavOpen(!document.body.classList.contains('nav-open'));
+    });
+
+    navOverlay.addEventListener('click', closeNavMenu);
+    navMenu.querySelectorAll('a, button').forEach(item => {
+      item.addEventListener('click', closeNavMenu);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeNavMenu();
+      }
+    });
+
+    const statusLabels = {
+      payment_confirmed: 'Reservation Confirmed',
+      preparing: 'Preparing',
+      ready: 'Ready',
+      completed: 'Completed',
+      cancelled: 'Cancelled'
+    };
+
+    function statusBadgeClass(status) {
+      const map = {
+        payment_confirmed: 'badge-confirmed',
+        preparing: 'badge-preparing',
+        ready: 'badge-ready',
+        completed: 'badge-completed',
+        cancelled: 'badge-cancelled'
+      };
+      return map[status] || 'badge-completed';
+    }
+
+    function statusIcon(status) {
+      const icons = {
+        payment_confirmed: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+        preparing: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+        ready: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+        completed: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`
+      };
+      return icons[status] || icons.completed;
+    }
+
+    function formatDate(iso) {
+      return new Date(iso.replace(' ', 'T')).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function formatReceiptDate(iso) {
+      const date = new Date(String(iso || '').replace(' ', 'T'));
+      if (Number.isNaN(date.getTime())) return 'N/A';
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function buildPickupDate(iso) {
+      const date = new Date(String(iso || '').replace(' ', 'T'));
+      if (Number.isNaN(date.getTime())) return 'N/A';
+      date.setDate(date.getDate() + 3);
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function formatPickupDate(value) {
+      const date = new Date(String(value || '').replace(' ', 'T'));
+      if (Number.isNaN(date.getTime())) return 'To be confirmed';
+      return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function formatSpecialRequest(value) {
+      const normalized = String(value || '').trim();
+      return normalized || 'N/A';
+    }
+
+    function buildStaffName() {
+      return fullStaffName || 'Staff Member';
+    }
+
+    function formatReceiptItem(label, price) {
+      const formattedLabel = label || 'N/A';
+      const numericPrice = Number(price || 0);
+      return `${formattedLabel} (PHP${numericPrice.toLocaleString()})`;
+    }
+
+    function populateReceiptCard(order) {
+      const firstItem = Array.isArray(order.items) && order.items.length > 0 ? order.items[0] : {};
+      const customerName = [order.first_name, order.last_name].filter(Boolean).join(' ').trim() || 'Customer';
+
+      document.getElementById('receipt-order-number').textContent = orderCode(order.order_id);
+      document.getElementById('receipt-date-issued').textContent = formatReceiptDate(order.created_at);
+      document.getElementById('receipt-pickup-date').textContent = order.pickup_datetime ? formatPickupDate(order.pickup_datetime) : buildPickupDate(order.created_at);
+      document.getElementById('receipt-customer-name').textContent = customerName;
+      document.getElementById('receipt-staff-name').textContent = buildStaffName();
+      document.getElementById('receipt-layer').textContent = formatReceiptItem(firstItem.layer, firstItem.layer_price);
+      document.getElementById('receipt-frosting').textContent = formatReceiptItem(firstItem.frosting, firstItem.frosting_price);
+      document.getElementById('receipt-finish').textContent = formatReceiptItem(firstItem.finish, firstItem.finish_price);
+      document.getElementById('receipt-special-request').textContent = formatSpecialRequest(order.special_request);
+      document.getElementById('receipt-amount-paid').textContent = `PHP${Number(order.amount_paid || 0).toLocaleString()}`;
+
+      staffReceiptCard.hidden = false;
+      staffReceiptCard.setAttribute('aria-hidden', 'false');
+    }
+
+    function shouldUsePdfPrintFallback() {
+      return window.matchMedia('(max-width: 768px)').matches
+        || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    }
+
+    function downloadReceiptPdf(order) {
+      populateReceiptCard(order);
+
+      const jspdfNamespace = window.jspdf;
+      if (!jspdfNamespace || typeof jspdfNamespace.jsPDF !== 'function') {
+        window.alert('PDF generator is not available right now.');
+        return;
+      }
+
+      const { jsPDF } = jspdfNamespace;
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+      const dateSuffix = new Date().toISOString().slice(0, 10);
+      const left = 32;
+      const right = 178;
+      let y = 24;
+      const rows = [
+        ['Reservation Number', document.getElementById('receipt-order-number').textContent || 'N/A'],
+        ['Date Issued', document.getElementById('receipt-date-issued').textContent || 'N/A'],
+        ['Pickup Date', document.getElementById('receipt-pickup-date').textContent || 'N/A'],
+        ['Customer Name', document.getElementById('receipt-customer-name').textContent || 'N/A'],
+        ['Staff Name', document.getElementById('receipt-staff-name').textContent || 'N/A'],
+        ['Layer', document.getElementById('receipt-layer').textContent || 'N/A'],
+        ['Frosting', document.getElementById('receipt-frosting').textContent || 'N/A'],
+        ['Finish', document.getElementById('receipt-finish').textContent || 'N/A'],
+        ['Special Request', document.getElementById('receipt-special-request').textContent || 'N/A'],
+        ['Amount Paid', document.getElementById('receipt-amount-paid').textContent || 'PHP0']
+      ];
+      const divider = () => {
+        doc.setLineDash([1.2, 1.2], 0);
+        doc.line(left, y, right, y);
+        doc.setLineDash([], 0);
+        y += 8;
+      };
+
+      doc.setFont('courier', 'bold');
+      doc.setFontSize(18);
+      doc.text('UbeCakeHouse', 105, y, { align: 'center' });
+      y += 7;
+      doc.setFontSize(10);
+      doc.text('Reservation Receipt', 105, y, { align: 'center' });
+      y += 8;
+      divider();
+
+      rows.forEach(([label, value], index) => {
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(10);
+        doc.text(label.toUpperCase(), left, y);
+        const wrappedValue = doc.splitTextToSize(String(value), 82);
+        doc.setFont('courier', 'bold');
+        doc.text(wrappedValue, right, y, { align: 'right' });
+        y += Math.max(6, wrappedValue.length * 5);
+
+        if (index === 4 || index === 8 || index === 9) {
+          divider();
+        }
+      });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.text('Thank you for reserving with UbeCakeHouse!', 105, y, { align: 'center' });
+      y += 7;
+      doc.text('No real payment was processed. School project demo.', 105, y, { align: 'center' });
+      y += 7;
+      doc.text('Pickup Location: UbeCakeHouse Bakery, Tangub City', 105, y, { align: 'center' });
+      doc.save(`ube-cakehouse-receipt-${order.order_id || dateSuffix}.pdf`);
+      resetReceiptCard();
+    }
+
+    function printReceipt(order) {
+      if (shouldUsePdfPrintFallback()) {
+        downloadReceiptPdf(order);
+        return;
+      }
+
+      populateReceiptCard(order);
+      isPrintingReceipt = true;
+      window.print();
+    }
+
+    function resetReceiptCard() {
+      if (!isPrintingReceipt) return;
+      staffReceiptCard.hidden = true;
+      staffReceiptCard.setAttribute('aria-hidden', 'true');
+      isPrintingReceipt = false;
+    }
+
+    function orderCode(orderId) {
+      return `CKH-${orderId}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getNextStatus(status) {
+      const transitions = {
+        payment_confirmed: 'preparing',
+        preparing: 'ready',
+        ready: 'completed'
+      };
+      return transitions[status] || null;
+    }
+
+    function getNextActionLabel(status) {
+      const labels = {
+        payment_confirmed: 'Start Preparing',
+        preparing: 'Mark Ready',
+        ready: 'Complete Pickup'
+      };
+      return labels[status] || 'Update Status';
+    }
+
+    function updateSummaryCounts(sourceOrders) {
+      const orders = Array.isArray(sourceOrders) ? sourceOrders : [];
+      const counts = orders.reduce((total, order) => {
+        total[order.status] = (total[order.status] || 0) + 1;
+        if (Number(order.cancellation_requested || 0) && order.status === 'payment_confirmed') {
+          total.cancellation += 1;
+        }
+        return total;
+      }, { cancellation: 0 });
+
+      document.getElementById('summaryCancellation').textContent = counts.cancellation || 0;
+      document.getElementById('summaryConfirmed').textContent = counts.payment_confirmed || 0;
+      document.getElementById('summaryPreparing').textContent = counts.preparing || 0;
+      document.getElementById('summaryReady').textContent = counts.ready || 0;
+      document.querySelector('.summary-alert').classList.toggle('has-work', (counts.cancellation || 0) > 0);
+    }
+
+    function updateVisibleCounts() {
+      document.getElementById('activeCount').textContent = allActiveOrders.length;
+      document.getElementById('archiveCount').textContent = archivedOrders.length;
+      document.getElementById('filteredCount').textContent = `${activeOrders.length} reservation(s)`;
+      document.getElementById('archiveCount2').textContent = `${archivedOrders.length} reservation(s)`;
+      updateSummaryCounts(allActiveOrders);
+    }
+
+    function removeOrderById(list, orderId) {
+      const index = list.findIndex(item => Number(item.order_id) === Number(orderId));
+      if (index >= 0) {
+        return list.splice(index, 1)[0];
+      }
+      return null;
+    }
+
+    function findOrderById(orderId) {
+      return allActiveOrders.find(item => Number(item.order_id) === Number(orderId))
+        || activeOrders.find(item => Number(item.order_id) === Number(orderId))
+        || archivedOrders.find(item => Number(item.order_id) === Number(orderId));
+    }
+
+    function setStatusControlsBusy(orderId, isBusy) {
+      const card = document.getElementById(`card-${orderId}`);
+      if (!card) return;
+      card.classList.toggle('is-updating', isBusy);
+      card.querySelectorAll('.btn-status-next, .btn-cancel-reservation, .btn-reject-cancellation')
+        .forEach(button => {
+          button.disabled = isBusy;
+        });
+    }
+
+    function applyLocalStatusUpdate(orderId, requestedStatus) {
+      const order = findOrderById(orderId);
+      if (!order) return;
+
+      const finalStatus = requestedStatus === 'cancellation_rejected' ? 'payment_confirmed' : requestedStatus;
+      order.status = finalStatus;
+
+      if (requestedStatus === 'cancelled' || requestedStatus === 'cancellation_rejected') {
+        order.cancellation_requested = 0;
+        order.cancellation_reason = '';
+        order.cancellation_requested_at = null;
+      }
+
+      if (finalStatus === 'completed' || finalStatus === 'cancelled') {
+        removeOrderById(allActiveOrders, orderId);
+        removeOrderById(activeOrders, orderId);
+        if (!archivedOrders.some(item => Number(item.order_id) === Number(orderId))) {
+          archivedOrders.unshift(order);
+        }
+      } else {
+        const activeIndex = allActiveOrders.findIndex(item => Number(item.order_id) === Number(orderId));
+        if (activeIndex >= 0) {
+          allActiveOrders[activeIndex] = order;
+        } else {
+          allActiveOrders.unshift(order);
+        }
+
+        if (currentTab === 'active' && statusFilter.value !== 'all' && finalStatus !== statusFilter.value) {
+          removeOrderById(activeOrders, orderId);
+        } else {
+          const visibleIndex = activeOrders.findIndex(item => Number(item.order_id) === Number(orderId));
+          if (visibleIndex >= 0) {
+            activeOrders[visibleIndex] = order;
+          }
+        }
+      }
+
+      updateVisibleCounts();
+      renderOrders(currentTab === 'archive' ? archivedOrders : activeOrders, currentTab === 'archive');
+    }
+
+    function setTabState(tab) {
+      currentTab = tab;
+      document.getElementById('tabActive').className = tab === 'active' ? 'btn btn-purple' : 'btn btn-outline';
+      document.getElementById('tabArchive').className = tab === 'archive' ? 'btn btn-purple' : 'btn btn-outline';
+      document.getElementById('activeFilter').classList.toggle('hidden', tab !== 'active');
+      document.getElementById('archiveFilter').classList.toggle('hidden', tab !== 'archive');
+    }
+
+    function showTab(tab) {
+      setTabState(tab);
+      loadOrders();
+    }
+
+    function clearDate() {
+      dateFilter.value = '';
+      clearDateBtn.style.display = 'none';
+      loadOrders();
+    }
+
+    summaryCards.forEach(card => {
+      card.addEventListener('click', () => {
+        setTabState('active');
+        statusFilter.value = card.dataset.statusFilter || 'all';
+        loadOrders();
+      });
+    });
+
+    async function logout() {
+      closeNavMenu();
+      try {
+        await fetch(`${BASE_URL}/staff/logout.php`, {
+          method: 'POST',
+          credentials: 'same-origin'
+        });
+      } catch (error) {
+        console.error(error);
+      }
+
+      localStorage.removeItem('staff_user_id');
+      localStorage.removeItem('staff_first_name');
+      localStorage.removeItem('staff_last_name');
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    async function fetchJson(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: 'same-origin',
+        ...options
+      });
+      const data = await response.json();
+      if (data.status === 'error' && /Unauthorized/i.test(data.message || '')) {
+        logout();
+        throw new Error(data.message || 'Unauthorized');
+      }
+      return data;
+    }
+
+    async function loadOrders() {
+      if (isLoadingOrders) return;
+      isLoadingOrders = true;
+
+      try {
+        if (currentTab === 'active') {
+          const filterValue = statusFilter.value;
+          const [allActiveData, archiveData, filteredData] = await Promise.all([
+            fetchJson(`${BASE_URL}/staff/orders/get.php`),
+            fetchJson(`${BASE_URL}/staff/orders/archive.php`),
+            filterValue === 'all'
+              ? Promise.resolve(null)
+              : fetchJson(`${BASE_URL}/staff/orders/get.php?status=${encodeURIComponent(filterValue)}`)
+          ]);
+
+          allActiveOrders = allActiveData.orders || [];
+          activeOrders = filterValue === 'all'
+            ? allActiveOrders
+            : ((filteredData && filteredData.orders) || []);
+          archivedOrders = archiveData.orders || [];
+          updateVisibleCounts();
+          renderOrders(activeOrders, false);
+          return;
+        }
+
+        const selectedDate = dateFilter.value;
+        clearDateBtn.style.display = selectedDate ? '' : 'none';
+        const archiveUrl = selectedDate
+          ? `${BASE_URL}/staff/orders/archive.php?start_date=${encodeURIComponent(selectedDate)}&end_date=${encodeURIComponent(selectedDate)}`
+          : `${BASE_URL}/staff/orders/archive.php`;
+        const [activeData, archiveData] = await Promise.all([
+          fetchJson(`${BASE_URL}/staff/orders/get.php`),
+          fetchJson(archiveUrl)
+        ]);
+
+        allActiveOrders = activeData.orders || [];
+        activeOrders = allActiveOrders;
+        archivedOrders = archiveData.orders || [];
+        updateVisibleCounts();
+        renderOrders(archivedOrders, true);
+      } catch (error) {
+        console.error(error);
+        orderList.innerHTML = `
+          <div class="empty-state">
+            <p>Unable to load reservations right now.</p>
+          </div>`;
+      } finally {
+        isLoadingOrders = false;
+        scheduleRefresh();
+      }
+    }
+
+    async function syncStaffProfile() {
+      if (isSyncingProfile) return;
+      isSyncingProfile = true;
+
+      try {
+        const data = await fetchJson(`${BASE_URL}/staff/profile.php`);
+        if (data.status !== 'success' || !data.profile) {
+          return;
+        }
+
+        const profile = data.profile;
+        const nextFirstName = profile.first_name || '';
+        const nextLastName = profile.last_name || '';
+        const nextEmail = profile.email || '';
+        const storedFirstName = localStorage.getItem('staff_first_name') || '';
+        const storedLastName = localStorage.getItem('staff_last_name') || '';
+        const storedEmail = localStorage.getItem('staff_email') || '';
+
+        if (
+          nextFirstName !== storedFirstName ||
+          nextLastName !== storedLastName ||
+          nextEmail !== storedEmail
+        ) {
+          localStorage.setItem('staff_first_name', nextFirstName);
+          localStorage.setItem('staff_last_name', nextLastName);
+          localStorage.setItem('staff_email', nextEmail);
+          window.location.reload();
+          return;
+        }
+
+        const latestFullName = [nextFirstName, nextLastName].filter(Boolean).join(' ');
+        if (latestFullName) {
+          navUserLabel.lastChild.textContent = ` ${latestFullName}`;
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        isSyncingProfile = false;
+      }
+    }
+
+    async function changeStatus(orderId, newStatus) {
+      if (statusUpdatesInProgress.has(Number(orderId))) return;
+      statusUpdatesInProgress.add(Number(orderId));
+      clearTimeout(refreshTimer);
+      setStatusControlsBusy(orderId, true);
+      applyLocalStatusUpdate(orderId, newStatus);
+
+      try {
+        const formData = new FormData();
+        formData.append('order_id', orderId);
+        formData.append('status', newStatus);
+
+        const data = await fetchJson(`${BASE_URL}/staff/orders/update-status.php`, {
+          method: 'POST',
+          body: formData
+        });
+
+        if (data.status !== 'success') {
+          await loadOrders();
+          await Swal.fire({ icon: 'error', title: 'Update Failed', text: data.message || 'Unable to update order status.', confirmButtonColor: '#6f2da8' });
+          return;
+        }
+      } catch (error) {
+        console.error(error);
+        await loadOrders();
+        await Swal.fire({ icon: 'error', title: 'Update Failed', text: 'Unable to update order status.', confirmButtonColor: '#6f2da8' });
+      } finally {
+        statusUpdatesInProgress.delete(Number(orderId));
+        scheduleRefresh(10000);
+      }
+    }
+
+    function renderOrders(orders, readOnly) {
+      if (!orders.length) {
+        orderList.innerHTML = `
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <p>No reservations found</p>
+          </div>`;
+        return;
+      }
+
+      orderList.innerHTML = orders.map(order => {
+        const nextStatus = getNextStatus(order.status);
+        const itemLines = (order.items || []).map(item => `<li>1x ${escapeHtml(item.layer || 'N/A')} - ${escapeHtml(item.frosting || 'N/A')} - ${escapeHtml(item.finish || 'N/A')}</li>`).join('');
+        const updateControl = readOnly || !nextStatus
+          ? `<span class="badge ${statusBadgeClass(order.status)}">${statusIcon(order.status)} ${escapeHtml(statusLabels[order.status] || order.status)}</span>`
+          : `
+            <button type="button" class="btn btn-purple btn-status-next" data-order-id="${order.order_id}" data-next-status="${nextStatus}">
+              ${escapeHtml(getNextActionLabel(order.status))}
+            </button>
+            ${order.status === 'ready' ? `<span class="badge-ready-pickup">Ready for Pickup - Email Sent</span>` : ''}`;
+
+        const cancellationControl = !readOnly && order.status === 'payment_confirmed' && Number(order.cancellation_requested || 0)
+          ? `<button type="button" class="btn btn-danger btn-cancel-reservation" data-order-id="${order.order_id}">Approve Cancellation</button>
+             <button type="button" class="btn btn-outline btn-reject-cancellation" data-order-id="${order.order_id}">Reject Cancellation</button>`
+          : '';
+
+        return `
+          <div class="order-card" id="card-${order.order_id}">
+            <div class="order-card-top">
+              <div class="order-meta">
+                <div class="order-id-row">
+                  <h3>${escapeHtml(orderCode(order.order_id))}</h3>
+                  <span class="badge ${statusBadgeClass(order.status)}">
+                    ${statusIcon(order.status)} ${escapeHtml(statusLabels[order.status] || order.status)}
+                  </span>
+                  ${Number(order.cancellation_requested || 0) ? '<span class="badge badge-attention">Cancellation Requested</span>' : ''}
+                </div>
+                <div class="order-details">
+                  <p><strong>Customer</strong><span>${escapeHtml(`${order.first_name || ''} ${order.last_name || ''}`.trim() || 'N/A')}</span></p>
+                  <p><strong>Pickup Schedule</strong><span>${escapeHtml(formatPickupDate(order.pickup_datetime))}</span></p>
+                  <p><strong>Contact</strong><span>${escapeHtml(order.contact_number || 'N/A')}</span></p>
+                  <p><strong>Email</strong><span>${escapeHtml(order.email || 'N/A')}</span></p>
+                  <p><strong>Reserved</strong><span>${escapeHtml(formatDate(order.created_at))}</span></p>
+                  <p><strong>Payment</strong><span>${escapeHtml(order.payment_method || 'N/A')}</span></p>
+                  ${order.special_request ? `<p class="order-note"><strong>Special Request</strong><span>${escapeHtml(order.special_request)}</span></p>` : ''}
+                  ${Number(order.cancellation_requested || 0) ? `<p class="order-note order-cancel-note"><strong>Cancellation Request</strong><span>${escapeHtml(order.cancellation_reason || 'No reason provided')}</span></p>` : ''}
+                </div>
+              </div>
+              <div class="order-price">P${Number(order.amount_paid || 0).toLocaleString()}</div>
+            </div>
+
+            <div class="order-items">
+              <p class="order-items-title">Reservation Items:</p>
+              <ul>${itemLines}</ul>
+            </div>
+
+            <div class="status-update-row">
+              <label>Update Status:</label>
+              <div class="order-card-actions">
+                ${updateControl}
+                ${cancellationControl}
+                <button type="button" class="btn btn-outline btn-print-receipt" data-order-id="${order.order_id}">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                  Print Receipt
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      orders.forEach(order => {
+        const printButton = orderList.querySelector(`.btn-print-receipt[data-order-id="${order.order_id}"]`);
+        if (!printButton) return;
+        if (shouldUsePdfPrintFallback()) {
+          printButton.textContent = 'Download Receipt';
+        }
+        printButton.addEventListener('click', () => {
+          printReceipt(order);
+        });
+
+        const statusButton = orderList.querySelector(`.btn-status-next[data-order-id="${order.order_id}"]`);
+        if (statusButton) {
+          statusButton.addEventListener('click', () => {
+            changeStatus(order.order_id, statusButton.dataset.nextStatus);
+          });
+        }
+
+        const cancelButton = orderList.querySelector(`.btn-cancel-reservation[data-order-id="${order.order_id}"]`);
+        if (cancelButton) {
+          cancelButton.addEventListener('click', async () => {
+            const confirmation = await Swal.fire({
+              icon: 'warning',
+              title: 'Approve cancellation?',
+              text: `Reservation ${orderCode(order.order_id)} will be marked as cancelled.`,
+              showCancelButton: true,
+              confirmButtonText: 'Approve',
+              confirmButtonColor: '#dc2626'
+            });
+
+            if (confirmation.isConfirmed) {
+              changeStatus(order.order_id, 'cancelled');
+            }
+          });
+        }
+
+        const rejectButton = orderList.querySelector(`.btn-reject-cancellation[data-order-id="${order.order_id}"]`);
+        if (rejectButton) {
+          rejectButton.addEventListener('click', async () => {
+            const confirmation = await Swal.fire({
+              icon: 'question',
+              title: 'Reject cancellation request?',
+              text: `Reservation ${orderCode(order.order_id)} will remain confirmed.`,
+              showCancelButton: true,
+              confirmButtonText: 'Reject Request',
+              confirmButtonColor: '#6f2da8'
+            });
+
+            if (confirmation.isConfirmed) {
+              changeStatus(order.order_id, 'cancellation_rejected');
+            }
+          });
+        }
+      });
+    }
+
+    function scheduleRefresh(delay = 10000) {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        if (statusUpdatesInProgress.size > 0) {
+          scheduleRefresh(1200);
+          return;
+        }
+        if (!document.hidden) {
+          syncStaffProfile();
+          loadOrders();
+        } else {
+          scheduleRefresh();
+        }
+      }, delay);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncStaffProfile();
+        loadOrders();
+      }
+    });
+
+    window.addEventListener('afterprint', resetReceiptCard);
+
+    syncStaffProfile();
+    loadOrders();
+  </script>
+</body>
+</html>

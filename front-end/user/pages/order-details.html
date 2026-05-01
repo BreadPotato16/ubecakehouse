@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservation Details - UbeCakeHouse</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/dashboard-w-order-style/dashboard-w-order.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<body>
+  <nav>
+    <a href="dashboard.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+    <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-right" id="nav-menu">
+      <a href="buildcake.html" class="nav-order-btn">Reserve Now</a>
+      <a href="profile.html" class="nav-user">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span id="nav-display-name">User</span>
+      </a>
+    </div>
+  </nav>
+  <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation"></button>
+
+  <main>
+    <div class="action-row">
+      <a href="past-orders.html" class="btn-back">&#8592; Back</a>
+      <button type="button" class="btn-back receipt-action" id="print-receipt-btn" style="display:none;">Print Receipt</button>
+      <button type="button" class="btn-back receipt-action receipt-download-action" id="download-receipt-btn" style="display:none;">Download Receipt</button>
+    </div>
+
+    <div class="greeting">
+      <div class="greeting-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1" />
+          <rect x="2" y="11" width="20" height="7" rx="2" />
+          <path d="M7 11V7a2 2 0 0 1 4 0v4M13 11V7a2 2 0 0 1 4 0v4" />
+          <line x1="12" y1="4" x2="12" y2="2" />
+        </svg>
+      </div>
+      <h1>Reservation Details</h1>
+      <p>Review the full status and summary of your reservation.</p>
+    </div>
+
+    <div class="status-card">
+      <div class="status-icon">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+          <line x1="6" y1="17" x2="18" y2="17" />
+        </svg>
+      </div>
+      <div class="status-title" id="status-title">Loading your reservation...</div>
+      <div class="status-desc" id="status-desc">Please wait while we load your reservation details.</div>
+    </div>
+
+    <div class="stepper">
+      <div class="step" id="step-confirmed">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <span class="step-label">Confirmed</span>
+      </div>
+
+      <div class="step" id="step-preparing">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+            <line x1="6" y1="17" x2="18" y2="17" />
+          </svg>
+        </div>
+        <span class="step-label">Preparing</span>
+      </div>
+
+      <div class="step" id="step-ready">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+            <path
+              d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+          </svg>
+        </div>
+        <span class="step-label">Ready</span>
+      </div>
+
+      <div class="step" id="step-pickedup">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="11" width="20" height="7" rx="2" />
+            <path d="M7 11V7a2 2 0 0 1 4 0v4M13 11V7a2 2 0 0 1 4 0v4" />
+          </svg>
+        </div>
+        <span class="step-label">Picked Up</span>
+      </div>
+    </div>
+
+    <div class="details-card">
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Reservation</div>
+          <div class="detail-title" id="order-reference">CKH-000000</div>
+          <div class="detail-sub" id="order-summary">Loading your reservation details...</div>
+        </div>
+        <div class="detail-price" id="detail-price">PHP0</div>
+      </div>
+
+      <div class="detail-row" id="special-request-row" style="display:none;">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Special Request</div>
+          <div class="detail-title" id="tracking-special-request"></div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Pickup Schedule</div>
+          <div class="detail-title" id="tracking-pickup">To be confirmed</div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Pickup Location</div>
+          <div class="detail-title">UbeCakeHouse Bakery, Tangub City</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="receipt-card" id="order-receipt-card" hidden aria-hidden="true">
+      <div class="receipt-header">
+        <div class="receipt-shop">UbeCakeHouse</div>
+        <div class="receipt-kind">Reservation Receipt</div>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-line">
+        <span class="receipt-label">Reservation Number</span>
+        <span class="receipt-value" id="receipt-order-number">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Customer Name</span>
+        <span class="receipt-value" id="receipt-customer-name">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Date Issued</span>
+        <span class="receipt-value" id="receipt-date-issued">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Pickup Date</span>
+        <span class="receipt-value" id="receipt-pickup-date">Processing...</span>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-line">
+        <span class="receipt-label">Layer</span>
+        <span class="receipt-value" id="receipt-layer">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Frosting</span>
+        <span class="receipt-value" id="receipt-frosting">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Finish</span>
+        <span class="receipt-value" id="receipt-finish">Processing...</span>
+      </div>
+      <div class="receipt-line">
+        <span class="receipt-label">Special Request</span>
+        <span class="receipt-value" id="receipt-special-request">Processing...</span>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <div class="receipt-line receipt-total">
+        <span class="receipt-label">Amount Paid</span>
+        <span class="receipt-value" id="receipt-amount-paid">Processing...</span>
+      </div>
+
+      <div class="receipt-divider"></div>
+
+      <p class="receipt-thanks">Thank you for reserving with UbeCakeHouse!</p>
+      <p class="receipt-note">No real payment was processed. School project demo.</p>
+      <p class="receipt-location">Pickup Location: UbeCakeHouse Bakery, Tangub City</p>
+    </div>
+  </main>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+
+    function getCustomerId() {
+      const storedCustomerId = localStorage.getItem('customer_id');
+      return storedCustomerId || null;
+    }
+
+    const customerId = getCustomerId();
+    const firstName = localStorage.getItem('first_name');
+    const lastName = localStorage.getItem('last_name');
+    const navMenuToggle = document.getElementById('nav-menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navOverlay = document.getElementById('nav-overlay');
+    const printReceiptBtn = document.getElementById('print-receipt-btn');
+    const downloadReceiptBtn = document.getElementById('download-receipt-btn');
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderId = urlParams.get('order_id');
+    let currentOrder = null;
+
+    if (!customerId) {
+      Swal.fire({ icon: 'warning', title: 'Login Required', text: 'Please log in first', confirmButtonColor: '#6f2da8' });
+      window.location.href = 'log-in.html';
+    }
+
+    if (!orderId) {
+      Swal.fire({ icon: 'warning', title: 'Reservation Not Found', text: 'We could not find the reservation you want to view.', confirmButtonColor: '#6f2da8' });
+      window.location.href = 'past-orders.html';
+    }
+
+    document.getElementById('nav-display-name').textContent = firstName || 'User';
+
+    function setNavOpen(isOpen) {
+      document.body.classList.toggle('nav-open', isOpen);
+      navMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      setNavOpen(false);
+    }
+
+    navMenuToggle.addEventListener('click', () => {
+      setNavOpen(!document.body.classList.contains('nav-open'));
+    });
+
+    navOverlay.addEventListener('click', closeNavMenu);
+    navMenu.querySelectorAll('a, button').forEach(item => item.addEventListener('click', closeNavMenu));
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeNavMenu();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', loadOrder);
+
+    async function loadOrder() {
+      try {
+        const response = await fetch(`${BASE_URL}/customers/orders/get_single.php?order_id=${encodeURIComponent(orderId)}`);
+        const data = await response.json();
+
+        if (data.status !== 'success' || !data.order) {
+          throw new Error(data.message || 'Reservation not found');
+        }
+
+        renderOrder(data.order);
+        currentOrder = data.order;
+      } catch (error) {
+        console.error(error);
+        document.getElementById('status-title').textContent = 'Unable to load reservation';
+        document.getElementById('status-desc').textContent = 'Please try again later.';
+      }
+    }
+
+    function normalizeStatus(status) {
+      const normalized = String(status || '').trim().toLowerCase().replace(/\s+/g, '_');
+      const aliases = {
+        'ready': 'ready_for_pickup',
+        'ready-for-pickup': 'ready_for_pickup',
+        'readyforpickup': 'ready_for_pickup',
+        'payment-confirmed': 'payment_confirmed',
+        'paymentconfirmed': 'payment_confirmed'
+      };
+      return aliases[normalized] || normalized;
+    }
+
+    function formatDisplayDate(value) {
+      if (!value) return 'N/A';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return 'N/A';
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function buildPickupDate(value) {
+      if (currentOrder && currentOrder.pickup_datetime) {
+        return formatPickupDate(currentOrder.pickup_datetime);
+      }
+
+      const baseDate = new Date(value || Date.now());
+      if (Number.isNaN(baseDate.getTime())) return 'N/A';
+      baseDate.setDate(baseDate.getDate() + 3);
+      return baseDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function formatPickupDate(value) {
+      const date = new Date(String(value || '').replace(' ', 'T'));
+      if (Number.isNaN(date.getTime())) return 'To be confirmed';
+      return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function buildCustomerName(order) {
+      const apiName = String(order.customer_name || '').trim();
+      if (apiName) return apiName;
+
+      const storedName = [firstName, lastName]
+        .filter(part => part && String(part).trim())
+        .join(' ')
+        .trim();
+
+      return storedName || firstName || 'Valued Customer';
+    }
+
+    function formatSpecialRequest(value) {
+      const normalized = String(value || '').trim();
+      return normalized || 'N/A';
+    }
+
+    function formatReceiptItem(label, price) {
+      const formattedLabel = label || 'N/A';
+      const numericPrice = Number(price || 0);
+      return `${formattedLabel} (PHP${numericPrice.toLocaleString()})`;
+    }
+
+    function renderReceipt(order) {
+      const firstItem = Array.isArray(order.items) && order.items.length > 0 ? order.items[0] : {};
+
+      document.getElementById('receipt-order-number').textContent = `CKH-${order.order_id || '000000'}`;
+      document.getElementById('receipt-customer-name').textContent = buildCustomerName(order);
+      document.getElementById('receipt-date-issued').textContent = formatDisplayDate(order.created_at);
+      document.getElementById('receipt-pickup-date').textContent = order.pickup_datetime ? formatPickupDate(order.pickup_datetime) : buildPickupDate(order.created_at);
+      document.getElementById('receipt-layer').textContent = formatReceiptItem(firstItem.layer, firstItem.layer_price);
+      document.getElementById('receipt-frosting').textContent = formatReceiptItem(firstItem.frosting, firstItem.frosting_price);
+      document.getElementById('receipt-finish').textContent = formatReceiptItem(firstItem.finish, firstItem.finish_price);
+      document.getElementById('receipt-special-request').textContent = formatSpecialRequest(order.special_request);
+      document.getElementById('receipt-amount-paid').textContent = `PHP${Number(order.total_amount || 0).toLocaleString()}`;
+    }
+
+    function renderOrder(order) {
+      const normalizedStatus = normalizeStatus(order.status);
+      const statusText = mapStatus(normalizedStatus);
+      const stepMap = {
+        'awaiting_payment': ['active', '', '', ''],
+        'payment_confirmed': ['done', 'active', '', ''],
+        'preparing': ['done', 'active', '', ''],
+        'ready_for_pickup': ['done', 'done', 'active', ''],
+        'completed': ['done', 'done', 'done', 'done'],
+        'cancelled': ['cancelled', '', '', '']
+      };
+      const lineMap = {
+        'awaiting_payment': [false, false, false],
+        'payment_confirmed': [true, false, false],
+        'preparing': [true, false, false],
+        'ready_for_pickup': [true, true, false],
+        'completed': [true, true, true],
+        'cancelled': [false, false, false]
+      };
+
+      document.getElementById('status-title').textContent = statusText.title;
+      document.getElementById('status-desc').textContent = statusText.description;
+      document.getElementById('order-reference').textContent = `CKH-${order.order_id}`;
+      document.getElementById('order-summary').textContent = (order.items || [])
+        .map(item => `${item.layer} • ${item.frosting} • ${item.finish}`)
+        .join(' · ');
+      document.getElementById('detail-price').textContent = `PHP${Number(order.total_amount || 0).toLocaleString()}`;
+      document.getElementById('tracking-pickup').textContent = formatPickupDate(order.pickup_datetime);
+      printReceiptBtn.style.display = canPrintReceipt(normalizedStatus) ? 'inline-flex' : 'none';
+      downloadReceiptBtn.style.display = canPrintReceipt(normalizedStatus) ? 'inline-flex' : 'none';
+      renderReceipt(order);
+
+      if (order.special_request) {
+        document.getElementById('tracking-special-request').textContent = order.special_request;
+        document.getElementById('special-request-row').style.display = 'flex';
+      }
+
+      ['step-confirmed', 'step-preparing', 'step-ready', 'step-pickedup'].forEach((stepId, index) => {
+        const el = document.getElementById(stepId);
+        if (!el) return;
+        el.classList.remove('done', 'active', 'cancelled', 'line-done');
+        const state = stepMap[normalizedStatus] ? stepMap[normalizedStatus][index] : '';
+        if (state) el.classList.add(state);
+        if (index < 3 && lineMap[normalizedStatus] && lineMap[normalizedStatus][index]) {
+          el.classList.add('line-done');
+        }
+      });
+    }
+
+    function mapStatus(status) {
+      const statusMap = {
+        'awaiting_payment': { title: 'Awaiting Payment', description: 'Please complete payment so we can start baking your cake.' },
+        'payment_confirmed': { title: 'Reservation Confirmed', description: 'Your payment has been confirmed and baking will begin soon.' },
+        'preparing': { title: 'Preparing Your Cake', description: 'Our bakers are crafting your cake with love.' },
+        'ready_for_pickup': { title: 'Ready for Pickup', description: 'Your cake is ready to collect.' },
+        'completed': { title: 'Reservation Complete', description: 'This reservation has been completed successfully.' },
+        'cancelled': { title: 'Reservation Cancelled', description: 'This reservation has been cancelled. Contact support for help.' }
+      };
+      return statusMap[status] || { title: 'Reservation Details', description: 'Here is the latest available information for this reservation.' };
+    }
+
+    function canPrintReceipt(status) {
+      return ['payment_confirmed', 'preparing', 'ready_for_pickup', 'completed'].includes(status);
+    }
+
+    function shouldUsePdfPrintFallback() {
+      return window.matchMedia('(max-width: 768px)').matches
+        || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    }
+
+    function printReceiptCard() {
+      if (shouldUsePdfPrintFallback()) {
+        downloadReceiptPdf();
+        return;
+      }
+
+      const receiptCard = document.getElementById('order-receipt-card');
+      const printWindow = window.open('', '_blank', 'width=460,height=820');
+
+      if (!printWindow || !receiptCard) {
+        window.alert('Unable to open print preview right now.');
+        return;
+      }
+
+      printWindow.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservation Receipt</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #fff; color: #000; font-family: Arial, sans-serif; }
+    .receipt-card { background: #fff; border: 1px solid #000; border-radius: 10px; padding: 24px 22px 20px; max-width: 380px; margin: 0 auto; font-family: "Courier New", Courier, monospace; display:block !important; }
+    .receipt-header { text-align: center; padding-top: 8px; margin-bottom: 16px; }
+    .receipt-shop { font-size: 21px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+    .receipt-kind { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; margin-top: 6px; color: #444; }
+    .receipt-divider { border-top: 1px dashed #000; margin: 12px 0; }
+    .receipt-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 14px; padding: 5px 0; }
+    .receipt-label { color: #444; text-transform: uppercase; letter-spacing: 0.05em; font-size: 12px; }
+    .receipt-value { font-weight: 700; text-align: right; }
+    .receipt-thanks, .receipt-note, .receipt-location { text-align: center; }
+    .receipt-thanks { font-size: 14px; font-weight: 600; margin-top: 6px; line-height: 1.5; }
+    .receipt-note { font-size: 12px; line-height: 1.6; color: #444; margin-top: 8px; }
+    .receipt-location { font-size: 12px; line-height: 1.5; color: #222; margin-top: 8px; }
+  </style>
+</head>
+<body>${receiptCard.outerHTML.replace(' hidden aria-hidden="true"', '')}</body>
+</html>`);
+      printWindow.document.close();
+      printWindow.onload = () => {
+        printWindow.setTimeout(() => {
+          printWindow.focus();
+          printWindow.print();
+        }, 400);
+        printWindow.onafterprint = () => printWindow.close();
+      };
+    }
+
+    if (shouldUsePdfPrintFallback()) {
+      printReceiptBtn.textContent = 'Download Receipt';
+      downloadReceiptBtn.style.display = 'none';
+    }
+
+    function downloadReceiptPdf() {
+      if (!currentOrder) return;
+
+      const jspdfNamespace = window.jspdf;
+      if (!jspdfNamespace || typeof jspdfNamespace.jsPDF !== 'function') {
+        window.alert('PDF generator is not available right now.');
+        return;
+      }
+
+      const { jsPDF } = jspdfNamespace;
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+      const dateSuffix = new Date().toISOString().slice(0, 10);
+      const left = 32;
+      const right = 178;
+      let y = 24;
+      const rows = [
+        ['Reservation Number', document.getElementById('receipt-order-number').textContent || 'N/A'],
+        ['Customer Name', document.getElementById('receipt-customer-name').textContent || 'N/A'],
+        ['Date Issued', document.getElementById('receipt-date-issued').textContent || 'N/A'],
+        ['Pickup Date', document.getElementById('receipt-pickup-date').textContent || 'N/A'],
+        ['Layer', document.getElementById('receipt-layer').textContent || 'N/A'],
+        ['Frosting', document.getElementById('receipt-frosting').textContent || 'N/A'],
+        ['Finish', document.getElementById('receipt-finish').textContent || 'N/A'],
+        ['Special Request', document.getElementById('receipt-special-request').textContent || 'N/A'],
+        ['Amount Paid', document.getElementById('receipt-amount-paid').textContent || 'PHP0']
+      ];
+      const divider = () => {
+        doc.setLineDash([1.2, 1.2], 0);
+        doc.line(left, y, right, y);
+        doc.setLineDash([], 0);
+        y += 8;
+      };
+
+      doc.setFont('courier', 'bold');
+      doc.setFontSize(18);
+      doc.text('UbeCakeHouse', 105, y, { align: 'center' });
+      y += 7;
+      doc.setFontSize(10);
+      doc.text('Reservation Receipt', 105, y, { align: 'center' });
+      y += 8;
+      divider();
+
+      rows.forEach(([label, value], index) => {
+        doc.setFont('courier', 'normal');
+        doc.setFontSize(10);
+        doc.text(label.toUpperCase(), left, y);
+        const wrappedValue = doc.splitTextToSize(String(value), 82);
+        doc.setFont('courier', 'bold');
+        doc.text(wrappedValue, right, y, { align: 'right' });
+        y += Math.max(6, wrappedValue.length * 5);
+
+        if (index === 3 || index === 7 || index === 8) {
+          divider();
+        }
+      });
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.text('Thank you for reserving with UbeCakeHouse!', 105, y, { align: 'center' });
+      y += 7;
+      doc.text('No real payment was processed. School project demo.', 105, y, { align: 'center' });
+      y += 7;
+      doc.text('Pickup Location: UbeCakeHouse Bakery, Tangub City', 105, y, { align: 'center' });
+      doc.save(`ube-cakehouse-receipt-${currentOrder.order_id || dateSuffix}.pdf`);
+    }
+
+    printReceiptBtn.addEventListener('click', printReceiptCard);
+    downloadReceiptBtn.addEventListener('click', downloadReceiptPdf);
+  </script>
+</body>
+
+</html>

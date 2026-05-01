@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservation Status – UbeCakeHouse</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../style/dashboard-w-order-style/dashboard-w-order.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="dashboard.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+    <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-right" id="nav-menu">
+      <a href="buildcake.html" class="nav-order-btn">Reserve Now</a>
+      <a href="profile.html" class="nav-user">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span id="nav-display-name">User</span>
+      </a>
+    </div>
+  </nav>
+  <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation"></button>
+
+  <!-- MAIN -->
+  <main>
+
+    <a href="javascript:history.back()" class="btn-back">&#8592; Back</a>
+
+    <!-- GREETING -->
+    <div class="greeting">
+      <div class="greeting-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 21v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1" />
+          <rect x="2" y="11" width="20" height="7" rx="2" />
+          <path d="M7 11V7a2 2 0 0 1 4 0v4M13 11V7a2 2 0 0 1 4 0v4" />
+          <line x1="12" y1="4" x2="12" y2="2" />
+        </svg>
+      </div>
+      <h1>Hi, <span id="greeting-name">User</span>!</h1>
+      <p>Here's what's happening with your recent reservation.</p>
+    </div>
+
+    <!-- STATUS CARD -->
+    <div class="status-card">
+      <div class="status-icon">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+          <line x1="6" y1="17" x2="18" y2="17" />
+        </svg>
+      </div>
+      <div class="status-title" id="status-title">Loading your reservation...</div>
+      <div class="status-desc" id="status-desc">Please wait while we load your reservation status.</div>
+    </div>
+
+    <!-- STEPPER -->
+    <div class="stepper">
+      <div class="step" id="step-confirmed">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <span class="step-label">Confirmed</span>
+      </div>
+
+      <div class="step" id="step-preparing">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z" />
+            <line x1="6" y1="17" x2="18" y2="17" />
+          </svg>
+        </div>
+        <span class="step-label">Preparing</span>
+      </div>
+
+      <div class="step" id="step-ready">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+            <path
+              d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+          </svg>
+        </div>
+        <span class="step-label">Ready</span>
+      </div>
+
+      <div class="step" id="step-pickedup">
+        <div class="step-circle">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="11" width="20" height="7" rx="2" />
+            <path d="M7 11V7a2 2 0 0 1 4 0v4M13 11V7a2 2 0 0 1 4 0v4" />
+          </svg>
+        </div>
+        <span class="step-label">Picked Up</span>
+      </div>
+    </div>
+
+    <!-- ORDER DETAILS -->
+    <div class="details-card">
+
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Reservation</div>
+          <div class="detail-title" id="order-reference">CKH-2026-001234</div>
+          <div class="detail-sub" id="order-summary">Loading your reservation details...</div>
+        </div>
+        <div class="detail-price" id="detail-price">₱0</div>
+      </div>
+
+      <div class="detail-row" id="special-request-row" style="display:none;">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Special Request</div>
+          <div class="detail-title" id="tracking-special-request"></div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Pickup Schedule</div>
+          <div class="detail-title" id="tracking-pickup">To be confirmed</div>
+        </div>
+      </div>
+
+      <div class="detail-row" id="cancellation-row" style="display:none;">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Cancellation</div>
+          <div class="detail-title" id="tracking-cancellation">Request pending review</div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+        </div>
+        <div class="detail-body">
+          <div class="detail-label">Pickup Location</div>
+          <div class="detail-title">UbeCakeHouse Bakery, Tangub City</div>
+        </div>
+      </div>
+
+
+
+    </div>
+
+  </main>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    function getCustomerId() {
+      const storedCustomerId = localStorage.getItem('customer_id');
+      if (storedCustomerId) {
+        return storedCustomerId;
+      }
+      return null;
+    }
+
+    const customerId = getCustomerId();
+    const firstName = localStorage.getItem('first_name');
+    const navMenuToggle = document.getElementById('nav-menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navOverlay = document.getElementById('nav-overlay');
+    const urlParams = new URLSearchParams(window.location.search);
+    const orderId = urlParams.get('order_id');
+    let isLoadingOrder = false;
+    let refreshTimer = null;
+
+    if (!customerId) {
+      Swal.fire({ icon: 'warning', title: 'Login Required', text: 'Please log in first', confirmButtonColor: '#6f2da8' });
+      window.location.href = 'log-in.html';
+    }
+
+    const displayName = firstName || 'User';
+    document.getElementById('nav-display-name').textContent = displayName;
+    document.getElementById('greeting-name').textContent = displayName;
+
+    function setNavOpen(isOpen) {
+      document.body.classList.toggle('nav-open', isOpen);
+      navMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      setNavOpen(false);
+    }
+
+    navMenuToggle.addEventListener('click', () => {
+      setNavOpen(!document.body.classList.contains('nav-open'));
+    });
+
+    navOverlay.addEventListener('click', closeNavMenu);
+    navMenu.querySelectorAll('a, button').forEach(item => item.addEventListener('click', closeNavMenu));
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeNavMenu();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', loadOrder);
+
+    async function loadOrder() {
+      if (isLoadingOrder) return;
+      isLoadingOrder = true;
+
+      try {
+        let endpoint;
+        if (orderId) {
+          endpoint = `${BASE_URL}/customers/orders/get_single.php?order_id=${encodeURIComponent(orderId)}`;
+        } else {
+          endpoint = `${BASE_URL}/customers/orders/get.php`;
+        }
+
+        const response = await fetch(endpoint);
+        const data = await response.json();
+        let order = null;
+
+        if (orderId) {
+          if (data.status === 'success' && data.order) {
+            order = data.order;
+          }
+        } else if (data.status === 'success' && Array.isArray(data.orders) && data.orders.length > 0) {
+          const activeStatuses = ['awaiting_payment', 'payment_confirmed', 'preparing', 'ready', 'ready_for_pickup'];
+          order = data.orders.find(item => activeStatuses.includes(item.status)) || null;
+        }
+
+        if (!order) {
+          document.getElementById('status-title').textContent = 'No active reservation found';
+          document.getElementById('status-desc').textContent = 'You do not have a recent reservation to track. Please place a new reservation in the dashboard.';
+          return;
+        }
+
+        renderOrder(order);
+      } catch (error) {
+        console.error(error);
+        document.getElementById('status-title').textContent = 'Unable to load reservation';
+        document.getElementById('status-desc').textContent = 'Please try again later.';
+      } finally {
+        isLoadingOrder = false;
+        scheduleRefresh();
+      }
+    }
+
+    function normalizeStatus(status) {
+      const normalized = String(status || '').trim().toLowerCase().replace(/\s+/g, '_');
+      const aliases = {
+        'ready': 'ready_for_pickup',
+        '': 'ready_for_pickup',
+        'ready_for_pickup': 'ready_for_pickup',
+        'ready-for-pickup': 'ready_for_pickup',
+        'readyforpickup': 'ready_for_pickup',
+        'payment_confirmed': 'payment_confirmed',
+        'payment-confirmed': 'payment_confirmed',
+        'paymentconfirmed': 'payment_confirmed'
+      };
+      return aliases[normalized] || normalized;
+    }
+
+    function renderOrder(order) {
+      const normalizedStatus = normalizeStatus(order.status);
+      const statusText = mapStatus(normalizedStatus);
+      const stepMap = {
+        'awaiting_payment': ['active', '', '', ''],
+        'payment_confirmed': ['done', 'active', '', ''],
+        'preparing': ['done', 'active', '', ''],
+        'ready_for_pickup': ['done', 'done', 'active', ''], // updated!
+        'completed': ['done', 'done', 'done', 'done'],
+        'cancelled': ['cancelled', '', '', '']
+      };
+      const lineMap = {
+        'awaiting_payment': [false, false, false],
+        'payment_confirmed': [true, false, false],
+        'preparing': [true, false, false],
+        'ready_for_pickup': [true, true, false],
+        'completed': [true, true, true],
+        'cancelled': [false, false, false]
+      };
+
+      document.getElementById('status-title').textContent = statusText.title;
+      document.getElementById('status-desc').textContent = statusText.description;
+      document.getElementById('order-reference').textContent = `CKH-${order.order_id}`;
+      document.getElementById('order-summary').textContent = order.items.map(item => `${item.layer} • ${item.frosting} • ${item.finish}`).join(' · ');
+      document.getElementById('detail-price').textContent = `₱${Number(order.total_amount).toLocaleString()}`;
+      document.getElementById('tracking-pickup').textContent = formatPickupDate(order.pickup_datetime);
+
+      if (Number(order.cancellation_requested || 0)) {
+        document.getElementById('tracking-cancellation').textContent = order.cancellation_reason
+          ? `Request pending review: ${order.cancellation_reason}`
+          : 'Request pending review';
+        document.getElementById('cancellation-row').style.display = 'flex';
+      } else {
+        document.getElementById('cancellation-row').style.display = 'none';
+      }
+
+      if (order.special_request) {
+        document.getElementById('tracking-special-request').textContent = order.special_request;
+        document.getElementById('special-request-row').style.display = 'flex';
+      }
+
+      ['step-confirmed', 'step-preparing', 'step-ready', 'step-pickedup'].forEach((stepId, index) => {
+        const el = document.getElementById(stepId);
+        if (!el) return;
+        el.classList.remove('done', 'active', 'cancelled', 'line-done');
+        const state = stepMap[normalizedStatus] ? stepMap[normalizedStatus][index] : '';
+        if (state) el.classList.add(state);
+        if (index < 3 && lineMap[normalizedStatus] && lineMap[normalizedStatus][index]) {
+          el.classList.add('line-done');
+        }
+      });
+
+    }
+
+    function formatPickupDate(value) {
+      const date = new Date(String(value || '').replace(' ', 'T'));
+      if (Number.isNaN(date.getTime())) {
+        return 'To be confirmed';
+      }
+
+      return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function mapStatus(status) {
+      const statusMap = {
+        'awaiting_payment': { title: 'Awaiting Payment', description: 'Please complete payment so we can start baking your cake.' },
+        'payment_confirmed': { title: 'Reservation Confirmed', description: 'Your payment has been confirmed and baking will begin soon.' },
+        'preparing': { title: 'Preparing Your Cake', description: 'Our bakers are crafting your cake with love.' },
+        'ready_for_pickup': { title: 'Ready for Pickup', description: 'Good news! Your cake is ready to collect. Please check your email.' },
+        'completed': { title: 'Reservation Complete', description: 'Your cake was picked up successfully. Enjoy!' },
+        'cancelled': { title: 'Reservation Cancelled', description: 'This reservation has been cancelled. Contact support for help.' }
+      };
+      return statusMap[status] || { title: 'Unknown Status', description: 'We are unable to determine the reservation state.' };
+    }
+
+    function scheduleRefresh(delay = 10000) {
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => {
+        if (!document.hidden) {
+          loadOrder();
+        } else {
+          scheduleRefresh();
+        }
+      }, delay);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        loadOrder();
+      }
+    });
+  </script>
+
+</body>
+
+</html>

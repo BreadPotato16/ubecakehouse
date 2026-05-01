@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse - Build Your Cake</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style/buildcake-style/buildcake.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+  <nav>
+    <div class="nav-logo">UHC</div>
+    <span>UbeCakeHouse</span>
+  </nav>
+
+  <div class="page">
+    <button class="back-btn" onclick="history.back()">&#8592; Back</button>
+
+    <h1>Build Your Ube Cake</h1>
+    <p class="subtitle">Choose a frosting type, then customize layers and finish style in quick view</p>
+
+    <div class="catalog-shell">
+      <div class="catalog-head">
+        <div>
+          <div class="card-title">Frosting Type</div>
+          <div class="card-sub">Images come from the staff menu upload when available</div>
+        </div>
+        <div class="catalog-count" id="frosting-count">Loading</div>
+      </div>
+      <div class="product-grid" id="frosting-list">
+        <div class="catalog-empty">Loading frosting types...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cake-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" type="button" aria-label="Close" onclick="closeCakeModal()">&times;</button>
+
+      <div class="modal-media" id="modal-media">
+        <div class="summary-visual-empty">UHC</div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-kicker">Quick View</div>
+        <h2 id="modal-title">Build Your Cake</h2>
+        <div class="modal-price" id="summary-price">&#8369;0</div>
+        <div class="summary-details" id="summary-details">Choose your cake options</div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">Layers</div>
+          <div class="stepper">
+            <button class="stepper-btn" id="btn-minus" type="button" onclick="changeLayer(-1)" disabled>&minus;</button>
+            <div>
+              <div class="stepper-value" id="layer-count">1</div>
+              <div class="stepper-label">Layer</div>
+            </div>
+            <button class="stepper-btn" id="btn-plus" type="button" onclick="changeLayer(1)">+</button>
+          </div>
+          <div class="layer-price-note" id="layer-price-note">Loading layer price...</div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">Finish Style</div>
+          <div class="finish-grid" id="finish-list"></div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">Special Request <span>(Optional)</span></div>
+          <textarea id="special-request" placeholder="Any additional notes or requests"></textarea>
+        </div>
+
+        <button class="cta-btn" type="button" onclick="handlePayment()">Continue to Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const MAX_LAYERS = 8;
+    const MIN_LAYERS = 1;
+
+    const menuData = {
+      layers: [],
+      frostings: [],
+      finishes: []
+    };
+
+    const state = {
+      layer_id: null,
+      layer_name: '',
+      layer_price: 0,
+      frosting_id: null,
+      frosting_name: '',
+      frosting_price: 0,
+      frosting_image_url: '',
+      finish_id: null,
+      finish_name: '',
+      finish_price: 0,
+      finish_image_url: '',
+      layers: 1
+    };
+
+    function getCustomerId() {
+      return localStorage.getItem('customer_id') || null;
+    }
+
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function money(value) {
+      return Number(value || 0).toLocaleString();
+    }
+
+    function imageMarkup(item, className, label) {
+      const imageUrl = item.image_url || '';
+      if (imageUrl) {
+        return `<div class="${className}"><img src="${escHtml(imageUrl)}" alt="${escHtml(item.name)}"></div>`;
+      }
+
+      return `<div class="${className} image-empty" aria-hidden="true">${label}</div>`;
+    }
+
+    async function loadMenuData() {
+      try {
+        const response = await fetch(`${BASE_URL}/menu/get.php`);
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          throw new Error(data.message || 'Unable to load menu data.');
+        }
+
+        menuData.layers = data.layers || [];
+        menuData.frostings = data.frostings || [];
+        menuData.finishes = data.finishes || [];
+
+        if (menuData.layers.length > 0) {
+          setLayerByCount(1);
+        }
+
+        if (menuData.finishes.length > 0) {
+          const firstFinish = menuData.finishes[0];
+          setFinishSelection(firstFinish.finish_id, firstFinish.name, firstFinish.price, firstFinish.image_url);
+        }
+
+        renderFrostingGrid(menuData.frostings);
+        renderFinishGrid(menuData.finishes);
+        updateSummary();
+      } catch (error) {
+        console.error(error);
+        document.getElementById('frosting-list').innerHTML = '<div class="catalog-empty">Unable to load menu data.</div>';
+        document.getElementById('frosting-count').textContent = 'Unavailable';
+        Swal.fire({
+          icon: 'error',
+          title: 'Connection Error',
+          text: 'Error loading menu data. Please check your connection.',
+          confirmButtonColor: '#6f2da8'
+        });
+      }
+    }
+
+    function renderFrostingGrid(frostings) {
+      const frostingList = document.getElementById('frosting-list');
+      const frostingCount = document.getElementById('frosting-count');
+      frostingCount.textContent = `${frostings.length} option${frostings.length === 1 ? '' : 's'}`;
+
+      if (!Array.isArray(frostings) || frostings.length === 0) {
+        frostingList.innerHTML = '<div class="catalog-empty">No frosting types available.</div>';
+        return;
+      }
+
+      frostingList.innerHTML = '';
+      frostings.forEach(frosting => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'product-card';
+        item.dataset.frostingId = frosting.frosting_id;
+        item.onclick = () => openCakeModal(frosting, item);
+        item.innerHTML = `
+          ${imageMarkup(frosting, 'product-image', 'UHC')}
+          <div class="product-info">
+            <div class="product-name">${escHtml(frosting.name)}</div>
+            <div class="product-price">&#8369;${money(frosting.price)} PHP</div>
+            <div class="quick-view">Customize Cake</div>
+          </div>
+        `;
+        frostingList.appendChild(item);
+      });
+    }
+
+    function renderFinishGrid(finishes) {
+      const finishList = document.getElementById('finish-list');
+      if (!finishList) return;
+
+      if (!Array.isArray(finishes) || finishes.length === 0) {
+        finishList.innerHTML = '<div class="catalog-empty">No finish styles available.</div>';
+        return;
+      }
+
+      finishList.innerHTML = '';
+      finishes.forEach(finish => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'finish-option' + (String(finish.finish_id) === String(state.finish_id) ? ' selected' : '');
+        item.dataset.finishId = finish.finish_id;
+        item.onclick = () => {
+          setFinishSelection(finish.finish_id, finish.name, finish.price, finish.image_url);
+          selectOptionUI('finish', item);
+        };
+        item.innerHTML = `
+          ${imageMarkup(finish, 'finish-image', 'S')}
+          <span>${escHtml(finish.name)}</span>
+          <strong>+&#8369;${money(finish.price)}</strong>
+        `;
+        finishList.appendChild(item);
+      });
+    }
+
+    function openCakeModal(frosting, card) {
+      document.querySelectorAll('.product-card').forEach(item => item.classList.remove('selected'));
+      card.classList.add('selected');
+      setFrostingSelection(frosting.frosting_id, frosting.name, frosting.price, frosting.image_url);
+
+      if (!state.finish_id && menuData.finishes.length > 0) {
+        const firstFinish = menuData.finishes[0];
+        setFinishSelection(firstFinish.finish_id, firstFinish.name, firstFinish.price, firstFinish.image_url);
+        renderFinishGrid(menuData.finishes);
+      }
+
+      document.getElementById('modal-title').textContent = frosting.name;
+      const modal = document.getElementById('cake-modal');
+      modal.classList.add('show');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      updateSummary();
+    }
+
+    function closeCakeModal() {
+      const modal = document.getElementById('cake-modal');
+      modal.classList.remove('show');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+
+    function setLayerSelection(id, name, price) {
+      state.layer_id = id;
+      state.layer_name = name;
+      state.layer_price = Number(price || 0);
+    }
+
+    function setLayerByCount(count) {
+      const layerItem = menuData.layers.find(layer => Number(String(layer.name).replace(/[^0-9]/g, '')) === count) || menuData.layers[count - 1];
+      if (!layerItem) return;
+      setLayerSelection(layerItem.layer_id, layerItem.name, layerItem.price);
+    }
+
+    function setFrostingSelection(id, name, price, imageUrl = '') {
+      state.frosting_id = id;
+      state.frosting_name = name;
+      state.frosting_price = Number(price || 0);
+      state.frosting_image_url = imageUrl || '';
+      updateSummary();
+    }
+
+    function setFinishSelection(id, name, price, imageUrl = '') {
+      state.finish_id = id;
+      state.finish_name = name;
+      state.finish_price = Number(price || 0);
+      state.finish_image_url = imageUrl || '';
+      updateSummary();
+    }
+
+    function changeLayer(delta) {
+      state.layers = Math.min(MAX_LAYERS, Math.max(MIN_LAYERS, state.layers + delta));
+      document.getElementById('layer-count').textContent = state.layers;
+      document.getElementById('btn-minus').disabled = state.layers <= MIN_LAYERS;
+      document.getElementById('btn-plus').disabled = state.layers >= MAX_LAYERS;
+      setLayerByCount(state.layers);
+      updateSummary();
+    }
+
+    function selectOptionUI(type, el) {
+      const selector = type === 'finish' ? '.finish-option' : '.product-card';
+      document.querySelectorAll(selector).forEach(item => item.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+    }
+
+    function calcPrice() {
+      return Number(state.layer_price || 0) + Number(state.frosting_price || 0) + Number(state.finish_price || 0);
+    }
+
+    function updateSummary() {
+      const separator = ' \u2022 ';
+      const price = document.getElementById('summary-price');
+      const details = document.getElementById('summary-details');
+      const media = document.getElementById('modal-media');
+      const layerNote = document.getElementById('layer-price-note');
+
+      if (price) price.textContent = '\u20B1' + money(calcPrice());
+      if (details) {
+        details.textContent = `${state.layers} layer${state.layers > 1 ? 's' : ''}${separator}${state.frosting_name || 'Frosting'}${separator}${state.finish_name || 'Finish'}`;
+      }
+      if (media) {
+        media.innerHTML = state.frosting_image_url
+          ? `<img src="${escHtml(state.frosting_image_url)}" alt="${escHtml(state.frosting_name)}">`
+          : '<div class="summary-visual-empty">UHC</div>';
+      }
+      if (layerNote) {
+        layerNote.textContent = `${state.layer_name || `${state.layers} layer`} - \u20B1${money(state.layer_price)}`;
+      }
+    }
+
+    function handlePayment() {
+      const customer_id = getCustomerId();
+      if (!customer_id) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Not Logged In',
+          text: 'Please log in first to continue.',
+          confirmButtonColor: '#6f2da8'
+        }).then(() => {
+          window.location.href = 'log-in.html';
+        });
+        return;
+      }
+
+      if (!state.layer_id || !state.frosting_id || !state.finish_id) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Incomplete Cake',
+          text: 'Please choose a frosting, layers, and finish style.',
+          confirmButtonColor: '#6f2da8'
+        });
+        return;
+      }
+
+      const order = {
+        customer_id: customer_id,
+        layer_id: state.layer_id,
+        frosting_id: state.frosting_id,
+        finish_id: state.finish_id,
+        layers: state.layers,
+        layer_name: state.layer_name,
+        layer_price: Number(state.layer_price || 0),
+        frosting_name: state.frosting_name,
+        frosting_price: Number(state.frosting_price || 0),
+        finish_name: state.finish_name,
+        finish_price: Number(state.finish_price || 0),
+        special_request: (document.getElementById('special-request')?.value || '').trim(),
+        total_price: calcPrice()
+      };
+
+      localStorage.setItem('pending_order', JSON.stringify(order));
+      window.location.href = 'payment.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('cake-modal');
+      modal.addEventListener('click', event => {
+        if (event.target === modal) closeCakeModal();
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeCakeModal();
+      });
+    });
+
+    loadMenuData();
+  </script>
+</body>
+
+</html>

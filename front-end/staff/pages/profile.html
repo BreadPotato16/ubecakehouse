@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Profile — UbeCakeHouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style/profile-style/profile.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <button class="nav-back" onclick="window.location.href='dashboard.html'">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Dashboard
+      </button>
+      <span class="nav-title">Staff Profile</span>
+      <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-actions" id="nav-menu">
+        <button class="btn btn-outline" onclick="window.location.href='dashboard.html'">Dashboard</button>
+        <button class="btn btn-outline" onclick="window.location.href='manage-menu.html'">Manage Menu</button>
+        <button class="btn btn-outline" onclick="window.location.href='sales-report.html'">Sales Report</button>
+        <button class="btn btn-danger" id="logoutBtn">Log Out</button>
+      </div>
+      <div class="nav-spacer"></div>
+    </div>
+  </nav>
+  <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation"></button>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- Profile Info Card -->
+    <div class="card">
+      <div class="profile-header">
+        <div class="avatar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <h2 id="profile-name">Staff Member</h2>
+          <p>Staff</p>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field">
+          <label>Full Name</label>
+          <p id="profile-full-name">Staff Member</p>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <p id="profile-email">No email assigned</p>
+        </div>
+        <div class="field">
+          <label>Gender</label>
+          <p id="profile-gender">Prefer not to say</p>
+        </div>
+        <div class="field">
+          <label>Address</label>
+          <p id="profile-address">Loading...</p>
+        </div>
+        <div class="field">
+          <label>Role</label>
+          <p id="profile-role">Staff</p>
+        </div>
+        <div class="field">
+          <label>Date Joined</label>
+          <p id="profile-created-at">Loading...</p>
+        </div>
+      </div>
+
+      <div class="info-note">
+        <strong>Note:</strong> Your name and address can only be updated by the administrator.
+        You can request an email change below, and the new email must be verified first.
+      </div>
+    </div>
+
+    <!-- Update Email Card -->
+    <div class="card">
+      <h2 class="section-title">Update Email</h2>
+      <div class="success-alert hidden" id="emailSuccessAlert">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span id="emailSuccessMessage">Email update request sent.</span>
+      </div>
+      <div class="success-alert hidden" id="emailErrorAlert" style="background:#fff1f2;color:#b42318;border-color:#fecdd3;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="emailErrorMessage">Unable to request email update.</span>
+      </div>
+      <form id="emailForm" novalidate>
+        <div class="form-group">
+          <label for="newEmail">New Email</label>
+          <div class="input-wrap">
+            <input type="email" id="newEmail" placeholder="Enter your new email" autocomplete="email" required />
+          </div>
+          <p class="hint" id="emailHint">We'll send a verification link to your new email.</p>
+        </div>
+        <button type="submit" class="btn-primary" id="updateEmailBtn">Send Verification Link</button>
+      </form>
+    </div>
+
+    <!-- Change Password Card -->
+    <div class="card">
+      <h2 class="section-title">Change Password</h2>
+
+      <div class="success-alert hidden" id="successAlert">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span id="successMessage">Password changed successfully!</span>
+      </div>
+
+      <div class="success-alert hidden" id="errorAlert" style="background:#fff1f2;color:#b42318;border-color:#fecdd3;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="errorMessage">Unable to update password.</span>
+      </div>
+
+      <form id="pwForm" novalidate>
+        <!-- Current Password -->
+        <div class="form-group">
+          <label for="currentPw">Current Password</label>
+          <div class="input-wrap">
+            <input type="password" id="currentPw" placeholder="Enter current password" required />
+            <button type="button" class="toggle-pw" onclick="togglePw('currentPw', this)" aria-label="Toggle">
+              <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- New Password -->
+        <div class="form-group">
+          <label for="newPw">New Password</label>
+          <div class="input-wrap">
+            <input type="password" id="newPw" placeholder="Enter new password" required />
+            <button type="button" class="toggle-pw" onclick="togglePw('newPw', this)" aria-label="Toggle">
+              <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <div style="display:flex;gap:5px;margin-top:6px;">
+            <div id="staffPwSeg1" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+            <div id="staffPwSeg2" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+            <div id="staffPwSeg3" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+            <div id="staffPwSeg4" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+          </div>
+          <div id="staffPwStrengthLabel" style="font-size:0.75rem;margin-top:4px;min-height:18px;color:#98a2b3;transition:color 0.3s;"></div>
+          <p class="hint">Password must be at least 6 characters long</p>
+        </div>
+
+        <!-- Confirm New Password -->
+        <div class="form-group">
+          <label for="confirmPw">Confirm New Password</label>
+          <div class="input-wrap">
+            <input type="password" id="confirmPw" placeholder="Re-enter new password" required />
+            <button type="button" class="toggle-pw" onclick="togglePw('confirmPw', this)" aria-label="Toggle">
+              <svg class="icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-eye-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="updatePwBtn">Update Password</button>
+      </form>
+    </div>
+
+  </main>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const firstName = localStorage.getItem('staff_first_name') || '';
+    const lastName = localStorage.getItem('staff_last_name') || '';
+    const fullName = [firstName, lastName].filter(Boolean).join(' ') || 'Staff Member';
+    const navMenuToggle = document.getElementById('nav-menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navOverlay = document.getElementById('nav-overlay');
+    document.getElementById('profile-name').textContent = fullName;
+    document.getElementById('profile-full-name').textContent = fullName;
+
+    function setNavOpen(isOpen) {
+      document.body.classList.toggle('nav-open', isOpen);
+      navMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      setNavOpen(false);
+    }
+
+    navMenuToggle.addEventListener('click', () => {
+      setNavOpen(!document.body.classList.contains('nav-open'));
+    });
+
+    navOverlay.addEventListener('click', closeNavMenu);
+    navMenu.querySelectorAll('a, button').forEach(item => {
+      item.addEventListener('click', closeNavMenu);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeNavMenu();
+      }
+    });
+
+    function formatRole(role) {
+      const normalized = String(role || 'staff').replace(/_/g, ' ');
+      return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+    }
+
+    function formatJoinedDate(dateValue) {
+      if (!dateValue) return 'Not available';
+      const date = new Date(String(dateValue).replace(' ', 'T'));
+      if (Number.isNaN(date.getTime())) return 'Not available';
+      return date.toLocaleDateString('en-PH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+
+    function formatAddress(profile) {
+      return [profile.barangay, profile.municipality, profile.province]
+        .map(value => String(value || '').trim())
+        .filter(Boolean)
+        .join(', ') || 'Not available';
+    }
+
+    function formatGender(gender) {
+      if (gender === 'male') return 'Male';
+      if (gender === 'female') return 'Female';
+      return 'Prefer not to say';
+    }
+
+    function showEmailAlert(type, message) {
+      const successAlert = document.getElementById('emailSuccessAlert');
+      const errorAlert = document.getElementById('emailErrorAlert');
+      successAlert.classList.add('hidden');
+      errorAlert.classList.add('hidden');
+
+      if (type === 'success') {
+        document.getElementById('emailSuccessMessage').textContent = message;
+        successAlert.classList.remove('hidden');
+        setTimeout(() => successAlert.classList.add('hidden'), 3500);
+        return;
+      }
+
+      document.getElementById('emailErrorMessage').textContent = message;
+      errorAlert.classList.remove('hidden');
+      setTimeout(() => errorAlert.classList.add('hidden'), 4000);
+    }
+
+    async function loadProfile() {
+      try {
+        const response = await fetch(`${BASE_URL}/staff/profile.php`, {
+          credentials: 'same-origin'
+        });
+        const data = await response.json();
+
+        if (data.status !== 'success' || !data.profile) {
+          showAlert('error', data.message || 'Unable to load staff profile.');
+          return;
+        }
+
+        const profile = data.profile;
+        const fetchedFullName = [profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'Staff Member';
+
+        document.getElementById('profile-name').textContent = fetchedFullName;
+        document.getElementById('profile-full-name').textContent = fetchedFullName;
+        document.getElementById('profile-email').textContent = profile.email || 'No email assigned yet';
+        document.getElementById('profile-gender').textContent = formatGender(profile.gender);
+        document.getElementById('newEmail').value = profile.email || '';
+        document.getElementById('profile-address').textContent = formatAddress(profile);
+        document.getElementById('profile-role').textContent = formatRole(profile.role);
+        document.getElementById('profile-created-at').textContent = formatJoinedDate(profile.created_at);
+
+        const emailHint = document.getElementById('emailHint');
+        if (profile.pending_email) {
+          emailHint.textContent = `Pending verification: ${profile.pending_email}. Check that inbox for the verification link.`;
+        } else {
+          emailHint.textContent = "We'll send a verification link to your new email.";
+        }
+
+        localStorage.setItem('staff_first_name', profile.first_name || '');
+        localStorage.setItem('staff_last_name', profile.last_name || '');
+        if (profile.email) {
+          localStorage.setItem('staff_email', profile.email);
+        } else {
+          localStorage.removeItem('staff_email');
+        }
+      } catch (error) {
+        console.error(error);
+        showAlert('error', 'Unable to load staff profile right now.');
+      }
+    }
+
+    document.getElementById('emailForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById('newEmail').value.trim();
+      const submitButton = document.getElementById('updateEmailBtn');
+      if (!email) {
+        showEmailAlert('error', 'Email is required.');
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Sending...';
+      Swal.fire({
+        title: 'Sending verification email...',
+        text: 'Please wait a moment.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
+      });
+      try {
+        const formData = new FormData();
+        formData.append('email', email);
+
+        const response = await fetch(`${BASE_URL}/staff/update-email.php`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          body: formData
+        });
+        const data = await response.json();
+        Swal.close();
+        if (data.status !== 'success') {
+          showEmailAlert('error', data.message || 'Unable to request email update.');
+          return;
+        }
+
+        showEmailAlert('success', data.message || 'Verification link sent. Please check your inbox.');
+        await loadProfile();
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        showEmailAlert('error', 'Unable to request email update right now.');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Send Verification Link';
+      }
+    });
+
+    function togglePw(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.querySelector('.icon-eye').style.display = isHidden ? 'none' : '';
+      btn.querySelector('.icon-eye-off').style.display = isHidden ? '' : 'none';
+    }
+
+    const passwordStrengthColors = ['#dc2626', '#f97316', '#eab308', '#16a34a'];
+    const passwordStrengthNames = ['Weak', 'Fair', 'Good', 'Strong'];
+
+    function calcPasswordStrength(password) {
+      let score = 0;
+      if (password.length >= 6) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+      return score;
+    }
+
+    document.getElementById('newPw').addEventListener('input', function () {
+      const password = this.value;
+      const score = password.length ? calcPasswordStrength(password) : 0;
+      const segments = [
+        document.getElementById('staffPwSeg1'),
+        document.getElementById('staffPwSeg2'),
+        document.getElementById('staffPwSeg3'),
+        document.getElementById('staffPwSeg4')
+      ];
+      const label = document.getElementById('staffPwStrengthLabel');
+
+      segments.forEach((segment, index) => {
+        segment.style.background = index < score ? passwordStrengthColors[Math.max(score - 1, 0)] : '#e2e2e8';
+      });
+      label.textContent = password.length ? passwordStrengthNames[Math.max(score - 1, 0)] : '';
+      label.style.color = password.length ? passwordStrengthColors[Math.max(score - 1, 0)] : '#98a2b3';
+    });
+
+    function showAlert(type, message) {
+      const successAlert = document.getElementById('successAlert');
+      const errorAlert = document.getElementById('errorAlert');
+      successAlert.classList.add('hidden');
+      errorAlert.classList.add('hidden');
+
+      if (type === 'success') {
+        document.getElementById('successMessage').textContent = message;
+        successAlert.classList.remove('hidden');
+        setTimeout(() => successAlert.classList.add('hidden'), 3000);
+        return;
+      }
+
+      document.getElementById('errorMessage').textContent = message;
+      errorAlert.classList.remove('hidden');
+      setTimeout(() => errorAlert.classList.add('hidden'), 3500);
+    }
+
+    document.getElementById('pwForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const currentPw = document.getElementById('currentPw').value;
+      const newPw = document.getElementById('newPw').value;
+      const confirmPw = document.getElementById('confirmPw').value;
+      const submitButton = document.getElementById('updatePwBtn');
+
+      if (newPw !== confirmPw) {
+        showAlert('error', 'New passwords do not match.');
+        return;
+      }
+      if (newPw.length < 6) {
+        showAlert('error', 'Password must be at least 6 characters long.');
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Updating...';
+
+      try {
+        const formData = new FormData();
+        formData.append('current_password', currentPw);
+        formData.append('new_password', newPw);
+
+        const response = await fetch(`${BASE_URL}/staff/change-password.php`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          body: formData
+        });
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          showAlert('error', data.message || 'Unable to update password.');
+          return;
+        }
+
+        this.reset();
+        ['staffPwSeg1', 'staffPwSeg2', 'staffPwSeg3', 'staffPwSeg4'].forEach(id => {
+          document.getElementById(id).style.background = '#e2e2e8';
+        });
+        document.getElementById('staffPwStrengthLabel').textContent = '';
+        document.getElementById('staffPwStrengthLabel').style.color = '#98a2b3';
+        showAlert('success', data.message || 'Password changed successfully.');
+      } catch (error) {
+        console.error(error);
+        showAlert('error', 'Unable to update password right now.');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Update Password';
+      }
+    });
+
+    loadProfile();
+
+    document.getElementById('logoutBtn').addEventListener('click', async function () {
+      closeNavMenu();
+      try {
+        await fetch(`${BASE_URL}/staff/logout.php`, {
+          method: 'POST',
+          credentials: 'same-origin'
+        });
+      } catch (error) {
+        console.error(error);
+      }
+
+      localStorage.removeItem('staff_user_id');
+      localStorage.removeItem('staff_first_name');
+      localStorage.removeItem('staff_last_name');
+      localStorage.removeItem('staff_email');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

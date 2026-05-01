@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UbeCakeHouse Admin - Verify Email</title>
+  <link rel="stylesheet" href="../style/base.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body class="login-body">
+  <div class="auth-card" style="margin:48px auto; max-width:520px; text-align:center;">
+    <div id="processing">
+      <h1 class="auth-title">Confirming Your New Email</h1>
+      <p class="auth-sub">Please wait while we verify your new email address.</p>
+    </div>
+    <div id="verified" style="display:none;">
+      <h1 class="auth-title">Email Updated</h1>
+      <p class="auth-sub">Your new email address has been verified and is now active.</p>
+      <a href="login.html" class="btn btn-primary" style="justify-content:center;">Go to Admin Login</a>
+    </div>
+    <div id="expired" style="display:none;">
+      <h1 class="auth-title">Link Expired</h1>
+      <p class="auth-sub" id="error-text">This email-change link is invalid or expired. Please request a new one from your profile.</p>
+      <a href="login.html" class="btn btn-outline" style="justify-content:center;">Back to Admin Login</a>
+    </div>
+  </div>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const params = new URLSearchParams(window.location.search);
+
+    function showState(state) {
+      ['processing', 'verified', 'expired'].forEach(id => {
+        document.getElementById(id).style.display = id === state ? '' : 'none';
+      });
+    }
+
+    async function confirmEmailChange() {
+      const token = params.get('token');
+
+      if (!token) {
+        document.getElementById('error-text').textContent = 'Verification token missing. Please request a new email change from your profile.';
+        showState('expired');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${BASE_URL}/admin/confirm-email-change.php?token=${encodeURIComponent(token)}`, {
+          headers: { 'X-Portal-Role': 'admin' }
+        });
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          document.getElementById('error-text').textContent = data.message || 'This email-change link is invalid or expired.';
+          showState('expired');
+          return;
+        }
+
+        if (window.portalAuthStorage?.get('accountId') === String(data.account_id)) {
+          window.portalAuthStorage.set('userEmail', data.email);
+        }
+
+        showState('verified');
+      } catch (error) {
+        console.error(error);
+        document.getElementById('error-text').textContent = 'Unable to verify your new email right now. Please try again later.';
+        showState('expired');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', confirmEmailChange);
+  </script>
+</body>
+</html>

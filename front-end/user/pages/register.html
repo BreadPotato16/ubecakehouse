@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse – Premium Ube Cakes</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../style/register-style/register.css" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="landing.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+  </nav>
+
+  <main>
+    <div class="card">
+      <div class="card-header">
+        <h1 class="card-title">Create an Account</h1>
+        <p class="card-desc">Choose customer or staff registration, then complete the matching card below.</p>
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:20px;">
+          <button type="button" class="btn-primary role-tab active" data-role="customer">Customer Registration</button>
+          <button type="button" class="btn-ghost role-tab" data-role="staff">Staff Registration</button>
+        </div>
+      </div>
+
+      <div class="card-content">
+        <form id="customerForm" class="register-form" data-role="customer" novalidate>
+          <div class="form-group">
+            <label for="customer-firstName">First Name</label>
+            <input class="input" type="text" id="customer-firstName" />
+            <span class="error-msg" id="customer-firstName-error">First name is required</span>
+          </div>
+          <div class="form-group">
+            <label for="customer-lastName">Last Name</label>
+            <input class="input" type="text" id="customer-lastName" />
+            <span class="error-msg" id="customer-lastName-error">Last name is required</span>
+          </div>
+          <div class="form-group">
+            <label for="customer-email">Email Address</label>
+            <input class="input" type="email" id="customer-email" />
+            <span class="error-msg" id="customer-email-error">Email is required</span>
+          </div>
+          <div class="form-group">
+            <label for="customer-contactNumber">Contact Number</label>
+            <input class="input" type="tel" id="customer-contactNumber" placeholder="09123456789" autocomplete="tel" />
+            <span class="error-msg" id="customer-contactNumber-error">Enter a valid Philippine mobile number, e.g. 09123456789</span>
+          </div>
+          <div class="form-group">
+            <label for="customer-gender">Gender</label>
+            <select class="input" id="customer-gender">
+              <option value="prefer_not_to_say">Prefer not to say</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="customer-password">Password</label>
+            <div class="input-wrap">
+              <input class="input" type="password" id="customer-password" />
+              <button type="button" class="toggle-pw" data-target="customer-password" aria-label="Toggle password visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" style="display:none">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <div style="display:flex;gap:5px;margin-top:6px;" id="customer-strength-bar">
+              <div id="customer-seg1" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+              <div id="customer-seg2" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+              <div id="customer-seg3" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+              <div id="customer-seg4" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+            </div>
+            <div id="customer-strength-label" style="font-size:0.75rem;margin-top:4px;transition:color 0.3s;"></div>
+            <span class="error-msg" id="customer-password-error">Password is required</span>
+          </div>
+          <div class="form-group">
+            <label for="customer-confirmPassword">Confirm Password</label>
+            <div class="input-wrap">
+              <input class="input" type="password" id="customer-confirmPassword" />
+              <button type="button" class="toggle-pw" data-target="customer-confirmPassword" aria-label="Toggle password visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" style="display:none">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <span class="error-msg" id="customer-confirmPassword-error">Passwords do not match</span>
+          </div>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <div class="checkbox-wrap">
+                <input type="checkbox" id="customer-terms" />
+              </div>
+              <label class="checkbox-label" for="customer-terms">
+                I agree to the
+                <button type="button" class="btn btn-link p-0 m-0 align-baseline" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</button>
+                and
+                <button type="button" class="btn btn-link p-0 m-0 align-baseline" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</button>
+              </label>
+            </div>
+            <span class="error-msg" id="customer-terms-error">You must agree to continue</span>
+          </div>
+          <button type="submit" class="btn-submit">Create Customer Account</button>
+        </form>
+
+        <form id="staffForm" class="register-form" data-role="staff" novalidate style="display:none;">
+          <div class="form-group">
+            <label for="staff-firstName">First Name</label>
+            <input class="input" type="text" id="staff-firstName" />
+            <span class="error-msg" id="staff-firstName-error">First name is required</span>
+          </div>
+          <div class="form-group">
+            <label for="staff-lastName">Last Name</label>
+            <input class="input" type="text" id="staff-lastName" />
+            <span class="error-msg" id="staff-lastName-error">Last name is required</span>
+          </div>
+          <div class="form-group">
+            <label for="staff-email">Email Address</label>
+            <input class="input" type="email" id="staff-email" />
+            <span class="error-msg" id="staff-email-error">Email is required</span>
+          </div>
+          <div class="form-group">
+            <label for="staff-gender">Gender</label>
+            <select class="input" id="staff-gender">
+              <option value="prefer_not_to_say">Prefer not to say</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="staff-barangay">Barangay</label>
+            <input class="input" type="text" id="staff-barangay" />
+            <span class="error-msg" id="staff-barangay-error">Barangay is required</span>
+          </div>
+          <div class="form-group">
+            <label for="staff-municipality">Municipality</label>
+            <input class="input" type="text" id="staff-municipality" />
+            <span class="error-msg" id="staff-municipality-error">Municipality is required</span>
+          </div>
+          <div class="form-group">
+            <label for="staff-province">Province</label>
+            <input class="input" type="text" id="staff-province" />
+            <span class="error-msg" id="staff-province-error">Province is required</span>
+          </div>
+          <div class="form-group">
+            <label for="staff-password">Password</label>
+            <div class="input-wrap">
+              <input class="input" type="password" id="staff-password" />
+              <button type="button" class="toggle-pw" data-target="staff-password" aria-label="Toggle password visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" style="display:none">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <div style="display:flex;gap:5px;margin-top:6px;" id="staff-strength-bar">
+              <div id="staff-seg1" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+              <div id="staff-seg2" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+              <div id="staff-seg3" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+              <div id="staff-seg4" style="flex:1;height:3px;border-radius:99px;background:#e2e2e8;transition:background 0.3s;"></div>
+            </div>
+            <div id="staff-strength-label" style="font-size:0.75rem;margin-top:4px;transition:color 0.3s;"></div>
+            <span class="error-msg" id="staff-password-error">Password is required</span>
+          </div>
+          <div class="form-group">
+            <label for="staff-confirmPassword">Confirm Password</label>
+            <div class="input-wrap">
+              <input class="input" type="password" id="staff-confirmPassword" />
+              <button type="button" class="toggle-pw" data-target="staff-confirmPassword" aria-label="Toggle password visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" style="display:none">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <span class="error-msg" id="staff-confirmPassword-error">Passwords do not match</span>
+          </div>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <div class="checkbox-wrap">
+                <input type="checkbox" id="staff-terms" />
+              </div>
+              <label class="checkbox-label" for="staff-terms">
+                I agree to the
+                <button type="button" class="btn btn-link p-0 m-0 align-baseline" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</button>
+                and
+                <button type="button" class="btn btn-link p-0 m-0 align-baseline" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</button>
+              </label>
+            </div>
+            <span class="error-msg" id="staff-terms-error">You must agree to continue</span>
+          </div>
+          <button type="submit" class="btn-submit">Submit Staff Registration</button>
+        </form>
+
+        <p class="login-link">
+          Already have an account?
+          <a href="log-in.html">Log in</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- TERMS MODAL -->
+  <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="termsModalLabel">Terms and Conditions</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p><strong>Demo Notice:</strong> UbeCakeHouse is a school project demo. Orders, payments, and account activity shown in this system are for demonstration purposes only.</p>
+          <h6>1. Acceptance of Terms</h6>
+          <p>By accessing and using UbeCakeHouse, you accept and agree to be bound by the terms and provision of this
+            agreement.</p>
+          <h6>2. Use License</h6>
+          <p>Permission is granted to temporarily use UbeCakeHouse for personal, non-commercial transitory viewing only.
+          </p>
+          <h6>3. User Responsibilities</h6>
+          <p>You are responsible for maintaining the confidentiality of your account and password. You agree to accept
+            responsibility for all activities that occur under your account.</p>
+          <h6>4. Order Terms</h6>
+          <p>All orders are subject to acceptance and availability. Prices are subject to change without notice. Payment
+            is due at the time of order.</p>
+          <h6>5. Limitation of Liability</h6>
+          <p>UbeCakeHouse shall not be liable for any damages arising out of or in connection with the use of this service.
+          </p>
+          <h6>6. Termination</h6>
+          <p>We may terminate or suspend access to our service immediately, without prior notice, for any reason.</p>
+          <h6>7. Changes to Terms</h6>
+          <p>We reserve the right to modify these terms at any time. Continued use constitutes acceptance of changes.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY MODAL -->
+  <div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="privacyModalLabel">Privacy Policy</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p><strong>Demo Notice:</strong> UbeCakeHouse is a school project demo. Information entered here is for demonstration purposes only and the payment flow does not process real transactions.</p>
+          <h6>1. Information We Collect</h6>
+          <p>We collect information you provide directly to us, such as when you create an account, place an order, or
+            contact us for support.</p>
+          <h6>2. How We Use Your Information</h6>
+          <p>We use the information we collect to provide, maintain, and improve our services, process transactions, and
+            communicate with you.</p>
+          <h6>3. Information Sharing</h6>
+          <p>We do not sell, trade, or otherwise transfer your personal information to third parties without your
+            consent, except as described in this policy.</p>
+          <h6>4. Data Security</h6>
+          <p>We implement appropriate security measures to protect your personal information against unauthorized
+            access, alteration, disclosure, or destruction.</p>
+          <h6>5. Cookies</h6>
+          <p>We use cookies to enhance your experience on our website. You can control cookie settings through your
+            browser.</p>
+          <h6>6. Your Rights</h6>
+          <p>You have the right to access, update, or delete your personal information. Contact us to exercise these
+            rights.</p>
+          <h6>7. Changes to This Policy</h6>
+          <p>We may update this privacy policy from time to time. We will notify you of any changes by posting the new
+            policy on this page.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const roleTabs = document.querySelectorAll('.role-tab');
+    const forms = document.querySelectorAll('.register-form');
+
+    function setError(id, show) {
+      const input = document.getElementById(id);
+      const msg = document.getElementById(`${id}-error`);
+      if (input) input.classList.toggle('error', show);
+      if (msg) msg.classList.toggle('show', show);
+    }
+
+    function toggleRole(role) {
+      roleTabs.forEach(button => {
+        const active = button.dataset.role === role;
+        button.classList.toggle('active', active);
+        button.classList.toggle('btn-primary', active);
+        button.classList.toggle('btn-ghost', !active);
+      });
+
+      forms.forEach(form => {
+        form.style.display = form.dataset.role === role ? '' : 'none';
+      });
+    }
+
+    function calcStrength(password) {
+      let score = 0;
+      if (password.length >= 8) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+      return score;
+    }
+
+    function isValidPhilippineMobileNumber(value) {
+      return /^(09\d{9}|\+639\d{9})$/.test(String(value || '').replace(/[\s-]+/g, ''));
+    }
+
+    function wireStrengthMeter(role) {
+      const input = document.getElementById(`${role}-password`);
+      const label = document.getElementById(`${role}-strength-label`);
+      const segments = [
+        document.getElementById(`${role}-seg1`),
+        document.getElementById(`${role}-seg2`),
+        document.getElementById(`${role}-seg3`),
+        document.getElementById(`${role}-seg4`)
+      ];
+      const strengthColors = ['#dc2626', '#f97316', '#eab308', '#16a34a'];
+      const strengthNames = ['Weak', 'Fair', 'Good', 'Strong'];
+
+      input.addEventListener('input', () => {
+        const pw = input.value;
+        const score = pw.length ? calcStrength(pw) : 0;
+        segments.forEach((seg, i) => {
+          seg.style.background = i < score ? strengthColors[score - 1] : '#e2e2e8';
+        });
+        label.textContent = pw.length ? strengthNames[Math.max(score - 1, 0)] : '';
+        label.style.color = pw.length ? strengthColors[Math.max(score - 1, 0)] : '#b0b0be';
+      });
+    }
+
+    async function submitRegistration(role) {
+      const prefix = `${role}-`;
+      const firstName = document.getElementById(`${prefix}firstName`).value.trim();
+      const lastName = document.getElementById(`${prefix}lastName`).value.trim();
+      const email = document.getElementById(`${prefix}email`).value.trim().toLowerCase();
+      const contactNumber = role === 'customer' ? document.getElementById('customer-contactNumber').value.trim() : '';
+      const gender = document.getElementById(`${prefix}gender`).value;
+      const barangay = role === 'staff' ? document.getElementById('staff-barangay').value.trim() : '';
+      const municipality = role === 'staff' ? document.getElementById('staff-municipality').value.trim() : '';
+      const province = role === 'staff' ? document.getElementById('staff-province').value.trim() : '';
+      const password = document.getElementById(`${prefix}password`).value;
+      const confirmPassword = document.getElementById(`${prefix}confirmPassword`).value;
+      const agreed = document.getElementById(`${prefix}terms`).checked;
+
+      let valid = true;
+      [['firstName', firstName], ['lastName', lastName], ['email', email], ['password', password]].forEach(([field, value]) => {
+        const id = `${prefix}${field}`;
+        setError(id, !value);
+        if (!value) valid = false;
+      });
+
+      if (role === 'customer') {
+        const invalidContact = !contactNumber || !isValidPhilippineMobileNumber(contactNumber);
+        setError('customer-contactNumber', invalidContact);
+        if (invalidContact) valid = false;
+      }
+
+      if (role === 'staff') {
+        [['barangay', barangay], ['municipality', municipality], ['province', province]].forEach(([field, value]) => {
+          const id = `${prefix}${field}`;
+          setError(id, !value);
+          if (!value) valid = false;
+        });
+      }
+
+      setError(`${prefix}confirmPassword`, !confirmPassword || password !== confirmPassword);
+      if (!confirmPassword || password !== confirmPassword) valid = false;
+      setError(`${prefix}terms`, !agreed);
+      if (!agreed) valid = false;
+      if (!valid) return;
+
+      try {
+        Swal.fire({
+          title: role === 'staff' ? 'Submitting registration...' : 'Creating your account...',
+          text: role === 'staff' ? 'Please wait while we record your staff registration.' : 'Please wait while we send your verification email.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        const formData = new FormData();
+        formData.append('role', role);
+        formData.append('first_name', firstName);
+        formData.append('last_name', lastName);
+        formData.append('email', email);
+        formData.append('gender', gender);
+        if (role === 'customer') {
+          formData.append('contact_number', contactNumber);
+        }
+        if (role === 'staff') {
+          formData.append('barangay', barangay);
+          formData.append('municipality', municipality);
+          formData.append('province', province);
+        }
+        formData.append('password', password);
+
+        const response = await fetch(`${BASE_URL}/auth/register.php`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        Swal.close();
+
+        if (data.status !== 'success') {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Registration Failed',
+            text: data.message || 'Something went wrong.',
+            confirmButtonColor: '#6f2da8'
+          });
+          return;
+        }
+
+        if (role === 'customer') {
+          window.location.href = `verify.html?email=${encodeURIComponent(email)}&role=customer`;
+          return;
+        }
+
+        window.location.href = 'log-in.html?notice=staff-pending';
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        await Swal.fire({
+          icon: 'error',
+          title: 'Something Went Wrong',
+          text: 'Please try again in a moment.',
+          confirmButtonColor: '#6f2da8'
+        });
+      }
+    }
+
+    roleTabs.forEach(button => button.addEventListener('click', () => toggleRole(button.dataset.role)));
+    document.querySelectorAll('.toggle-pw').forEach(button => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.target);
+        const eyeOn = button.querySelector('.eye-icon');
+        const eyeOff = button.querySelector('.eye-off-icon');
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        eyeOn.style.display = isPassword ? 'none' : '';
+        eyeOff.style.display = isPassword ? '' : 'none';
+      });
+    });
+
+    document.getElementById('customerForm').addEventListener('submit', event => {
+      event.preventDefault();
+      submitRegistration('customer');
+    });
+    document.getElementById('staffForm').addEventListener('submit', event => {
+      event.preventDefault();
+      submitRegistration('staff');
+    });
+
+    ['customer', 'staff'].forEach(role => {
+      const fields = ['firstName', 'lastName', 'email', 'password', 'confirmPassword'];
+      if (role === 'customer') {
+        fields.push('contactNumber');
+      }
+      if (role === 'staff') {
+        fields.push('barangay', 'municipality', 'province');
+      }
+
+      fields.forEach(field => {
+        const id = `${role}-${field}`;
+        document.getElementById(id).addEventListener('input', () => setError(id, false));
+      });
+      document.getElementById(`${role}-terms`).addEventListener('change', () => setError(`${role}-terms`, false));
+      wireStrengthMeter(role);
+    });
+  </script>
+</body>
+
+</html>

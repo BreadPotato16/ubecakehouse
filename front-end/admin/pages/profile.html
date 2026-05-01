@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Admin - My Profile</title>
+  <link rel="stylesheet" href="../style/base.css" />
+  <link rel="stylesheet" href="../style/profile.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="main-content">
+    <header class="topbar"><h2>Admin</h2></header>
+    <main class="page-content space-y-6">
+      <div>
+        <h1 style="font-size:28px; font-weight:600;">My Profile</h1>
+        <p class="text-muted mt-2">Manage your account information and settings.</p>
+      </div>
+
+      <div class="profile-grid">
+        <div class="card profile-card">
+          <div class="avatar lg" id="profile-avatar">A</div>
+          <h2 class="profile-name" id="profile-name-display">Admin</h2>
+          <p class="profile-role" id="profile-role-display">admin</p>
+
+          <div class="profile-stats">
+            <div class="profile-stat-row">
+              <span class="text-muted text-sm">Account Created</span>
+              <span style="font-size:13px; font-weight:500;" id="account-created">-</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="text-muted text-sm">Last Login</span>
+              <span style="font-size:13px; font-weight:500;" id="last-login">-</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="text-muted text-sm">Status</span>
+              <span class="badge badge-green" style="font-size:12px;" id="account-status">Active</span>
+            </div>
+          </div>
+
+          <a href="change-password.html" class="btn btn-outline w-full" style="justify-content:center; margin-top:20px;">Change Password</a>
+          <button type="button" class="hint-link" id="forgot-password-link" style="display:inline-flex; justify-content:center; margin-top:12px; background:none; border:none; padding:0; cursor:pointer;">Forgot Password?</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:24px;">
+          <div class="card">
+            <div class="flex items-center justify-between mb-4" style="flex-wrap:wrap; gap:8px;">
+              <h3 style="font-size:18px; font-weight:600;">Account Information</h3>
+              <button class="btn btn-primary" id="edit-toggle">
+                <span id="edit-toggle-label">Edit Profile</span>
+              </button>
+            </div>
+
+            <div id="view-mode" class="info-grid">
+              <div class="info-row">
+                <span class="info-label">Full Name</span>
+                <span class="info-value" id="view-name">Admin</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Email</span>
+                <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-end; text-align:right;">
+                  <span class="info-value" id="view-email">admin@cakehouse.com</span>
+                  <span class="text-muted text-sm" id="pending-email-note" style="display:none;"></span>
+                </div>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Role</span>
+                <span class="info-value" id="view-role">admin</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Gender</span>
+                <span class="info-value" id="view-gender">Prefer not to say</span>
+              </div>
+            </div>
+
+            <div id="edit-mode" style="display:none;">
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input id="edit-first-name" type="text" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input id="edit-last-name" type="text" class="form-input" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input id="edit-email" type="email" class="form-input" />
+                  <div class="text-muted text-sm" id="edit-email-note" style="display:none; margin-top:6px;"></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Gender</label>
+                  <select id="edit-gender" class="form-select">
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Role</label>
+                  <input type="text" class="form-input" disabled id="edit-role-field" style="opacity:.6;" />
+                </div>
+                <div class="flex gap-2" style="margin-top:4px;">
+                  <button class="btn btn-outline" id="cancel-edit">Cancel</button>
+                  <button class="btn btn-primary" id="save-profile">Save Changes</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../style/layout-fixed.js"></script>
+<script>
+const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+let isEditing = false;
+let currentProfile = null;
+let isSavingProfile = false;
+
+function formatDate(value) {
+  if (!value) return 'Not available';
+  const date = new Date(String(value).replace(' ', 'T'));
+  if (Number.isNaN(date.getTime())) return 'Not available';
+  return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function refreshUI(profile) {
+  const fullName = [profile.first_name || '', profile.last_name || ''].filter(Boolean).join(' ') || 'Admin';
+  const roleLabel = profile.role === 'superadmin' ? 'Super Admin' : (profile.role || 'admin');
+  const genderLabel = profile.gender === 'male' ? 'Male' : profile.gender === 'female' ? 'Female' : 'Prefer not to say';
+  const pendingEmail = profile.pending_email ? String(profile.pending_email).trim() : '';
+  document.getElementById('profile-avatar').textContent = fullName.charAt(0).toUpperCase();
+  document.getElementById('profile-name-display').textContent = fullName;
+  document.getElementById('profile-role-display').textContent = roleLabel;
+  document.getElementById('view-name').textContent = fullName;
+  document.getElementById('view-email').textContent = profile.email || '';
+  document.getElementById('view-role').textContent = roleLabel;
+  document.getElementById('view-gender').textContent = genderLabel;
+  document.getElementById('account-created').textContent = formatDate(profile.created_at);
+  document.getElementById('last-login').textContent = formatDate(profile.last_login_at);
+  document.getElementById('account-status').textContent = profile.is_active == 1 ? 'Active' : 'Inactive';
+  const pendingNote = document.getElementById('pending-email-note');
+  const editEmailNote = document.getElementById('edit-email-note');
+  if (pendingEmail) {
+    pendingNote.textContent = `Pending verification: ${pendingEmail}`;
+    pendingNote.style.display = '';
+    editEmailNote.textContent = `A verification email is waiting for ${pendingEmail}. Save again to resend it.`;
+    editEmailNote.style.display = '';
+  } else {
+    pendingNote.textContent = '';
+    pendingNote.style.display = 'none';
+    editEmailNote.textContent = '';
+    editEmailNote.style.display = 'none';
+  }
+
+  if (window.portalAuthStorage) {
+    window.portalAuthStorage.set('displayName', fullName);
+    window.portalAuthStorage.set('userEmail', profile.email || '');
+    window.portalAuthStorage.set('userRole', profile.role || 'admin');
+    window.portalAuthStorage.set('isAuthenticated', 'true');
+    window.portalAuthStorage.set('accountId', String(profile.admin_account_id || ''));
+  }
+  const nameEl = document.getElementById('user-name');
+  const avatarEl = document.getElementById('user-avatar');
+  const roleEl = document.getElementById('user-role');
+  if (nameEl) nameEl.textContent = fullName;
+  if (avatarEl) avatarEl.textContent = fullName.charAt(0).toUpperCase();
+  if (roleEl) roleEl.textContent = roleLabel;
+}
+
+async function loadProfile() {
+  try {
+    const response = await fetch(`${BASE_URL}/admin/profile.php`, { credentials: 'same-origin' });
+    const data = await response.json();
+    if (data.status !== 'success') {
+      if (data.message === 'Unauthorized. Please log in.') {
+        window.portalAuthStorage?.clearAuthState();
+        window.location.href = 'login.html';
+        return;
+      }
+      throw new Error(data.message || 'Unable to load profile.');
+    }
+    currentProfile = data.profile;
+    refreshUI(currentProfile);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+document.getElementById('edit-toggle').addEventListener('click', function() {
+  isEditing = !isEditing;
+  document.getElementById('view-mode').style.display = isEditing ? 'none' : '';
+  document.getElementById('edit-mode').style.display = isEditing ? '' : 'none';
+  document.getElementById('edit-toggle-label').textContent = isEditing ? 'Cancel' : 'Edit Profile';
+  if (isEditing && currentProfile) {
+    document.getElementById('edit-first-name').value = currentProfile.first_name || '';
+    document.getElementById('edit-last-name').value = currentProfile.last_name || '';
+    document.getElementById('edit-email').value = currentProfile.pending_email || currentProfile.email || '';
+    document.getElementById('edit-gender').value = currentProfile.gender || 'prefer_not_to_say';
+    document.getElementById('edit-role-field').value = currentProfile.role || 'admin';
+  }
+});
+
+document.getElementById('cancel-edit').addEventListener('click', function(event) {
+  event.preventDefault();
+  isEditing = false;
+  document.getElementById('view-mode').style.display = '';
+  document.getElementById('edit-mode').style.display = 'none';
+  document.getElementById('edit-toggle-label').textContent = 'Edit Profile';
+});
+
+document.getElementById('forgot-password-link').addEventListener('click', async function() {
+  const email = (currentProfile && currentProfile.email) ? String(currentProfile.email).trim() : '';
+
+  if (!email) {
+    await Swal.fire({
+      icon: 'warning',
+      title: 'Email Required',
+      text: 'Your account email is not available right now.',
+      confirmButtonColor: '#6b21a8'
+    });
+    return;
+  }
+
+  try {
+    Swal.fire({
+      title: 'Sending Reset Link',
+      text: 'Please wait while we send the reset email.',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => Swal.showLoading()
+    });
+
+    const formData = new FormData();
+    formData.append('email', email);
+
+    const response = await fetch(`${BASE_URL}/admin/request-password-reset.php`, {
+      method: 'POST',
+      body: formData
+    });
+    const data = await response.json();
+    Swal.close();
+
+    if (data.status !== 'success') {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Unable to Send Email',
+        text: data.message || 'Unable to send reset email.',
+        confirmButtonColor: '#6b21a8'
+      });
+      return;
+    }
+
+    await Swal.fire({
+      icon: 'success',
+      title: 'Email Sent',
+      text: data.message || 'Password reset email sent. Please check your inbox.',
+      confirmButtonColor: '#6b21a8'
+    });
+  } catch (error) {
+    console.error(error);
+    Swal.close();
+    await Swal.fire({
+      icon: 'error',
+      title: 'Unable to Send Email',
+      text: 'Unable to send reset email right now.',
+      confirmButtonColor: '#6b21a8'
+    });
+  }
+});
+
+document.getElementById('save-profile').addEventListener('click', async function(event) {
+  event.preventDefault();
+  if (isSavingProfile) {
+    return;
+  }
+
+  const firstName = document.getElementById('edit-first-name').value.trim();
+  const lastName = document.getElementById('edit-last-name').value.trim();
+  const email = document.getElementById('edit-email').value.trim();
+  const gender = document.getElementById('edit-gender').value;
+  const saveButton = document.getElementById('save-profile');
+
+  if (!firstName) {
+    await Swal.fire({
+      icon: 'warning',
+      title: 'First Name Required',
+      text: 'Please enter your first name before saving.',
+      confirmButtonColor: '#6b21a8'
+    });
+    return;
+  }
+
+  if (!email) {
+    await Swal.fire({
+      icon: 'warning',
+      title: 'Email Required',
+      text: 'Please enter your email address before saving.',
+      confirmButtonColor: '#6b21a8'
+    });
+    return;
+  }
+
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(email)) {
+    await Swal.fire({
+      icon: 'warning',
+      title: 'Invalid Email',
+      text: 'Please enter a valid email address before saving.',
+      confirmButtonColor: '#6b21a8'
+    });
+    return;
+  }
+
+  try {
+    isSavingProfile = true;
+    saveButton.disabled = true;
+    Swal.fire({
+      title: 'Saving Profile',
+      text: 'Please wait while we update your profile.',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      didOpen: () => Swal.showLoading()
+    });
+    const formData = new FormData();
+    formData.append('first_name', firstName);
+    formData.append('last_name', lastName);
+    formData.append('email', email);
+    formData.append('gender', gender);
+
+    const response = await fetch(`${BASE_URL}/admin/profile.php`, {
+      method: 'POST',
+      body: formData,
+      credentials: 'same-origin'
+    });
+    const data = await response.json();
+    Swal.close();
+
+    if (data.status !== 'success') {
+      await Swal.fire({
+        icon: 'error',
+        title: 'Update Failed',
+        text: data.message || 'Unable to update profile.',
+        confirmButtonColor: '#6b21a8'
+      });
+      return;
+    }
+
+    await loadProfile();
+    localStorage.setItem('admin_accounts_last_updated', String(Date.now()));
+    isEditing = false;
+    document.getElementById('view-mode').style.display = '';
+    document.getElementById('edit-mode').style.display = 'none';
+    document.getElementById('edit-toggle-label').textContent = 'Edit Profile';
+    await Swal.fire({
+      icon: data.email_changed ? 'info' : 'success',
+      title: data.email_changed ? 'Verify New Email' : 'Profile Updated',
+      text: data.message || (data.email_changed ? 'Please verify your new email address.' : 'Profile updated successfully.'),
+      confirmButtonColor: '#6b21a8'
+    });
+  } catch (error) {
+    console.error(error);
+    Swal.close();
+    await Swal.fire({
+      icon: 'error',
+      title: 'Update Failed',
+      text: 'Unable to update profile right now.',
+      confirmButtonColor: '#6b21a8'
+    });
+  } finally {
+    isSavingProfile = false;
+    saveButton.disabled = false;
+  }
+});
+
+loadProfile();
+if (window.setupAdminAutoRefresh) {
+  window.setupAdminAutoRefresh(loadProfile, {
+    shouldRefresh: () => !isEditing
+  });
+}
+</script>
+</body>
+</html>

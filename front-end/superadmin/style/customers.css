@@ -1,0 +1,75 @@
+/* Match the simpler admin customer table behavior on this page only */
+.table-wrap {
+  overflow: hidden;
+}
+
+.table-wrap table {
+  table-layout: auto;
+  width: 100%;
+}
+
+.table-wrap table th,
+.table-wrap table td {
+  padding: 16px 24px;
+  font-size: 14px;
+  vertical-align: middle;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.table-wrap .btn {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.table-wrap td:last-child .flex {
+  flex-wrap: wrap;
+}
+
+.modal-overlay {
+  padding: 24px;
+}
+
+#create-modal .modal,
+#edit-modal .modal {
+  max-width: 720px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+#create-modal .modal-body,
+#edit-modal .modal-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+@media (max-width: 768px) {
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .table-wrap table {
+    min-width: 760px;
+  }
+
+  .modal-overlay {
+    padding: 16px;
+  }
+
+  #create-modal .modal,
+  #edit-modal .modal {
+    max-width: 100%;
+    max-height: calc(100vh - 32px);
+  }
+
+  #create-modal .modal-body,
+  #edit-modal .modal-body {
+    grid-template-columns: 1fr;
+  }
+}

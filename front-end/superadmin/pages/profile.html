@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Super Admin - My Profile</title>
+  <link rel="stylesheet" href="../style/base.css" />
+  <link rel="stylesheet" href="../style/profile.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .profile-photo-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .profile-photo-wrap .avatar {
+      overflow: hidden;
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+
+    .profile-photo-wrap .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-photo-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .profile-photo-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="main-content">
+    <header class="topbar"><h2>Admin</h2></header>
+    <main class="page-content space-y-6">
+      <div>
+        <h1 style="font-size:28px; font-weight:600;">Developer Profile</h1>
+        <p class="text-muted mt-2">Manage the super admin developer profile shown across the portal.</p>
+      </div>
+
+      <div class="profile-grid">
+        <div class="card profile-card">
+          <div class="profile-photo-wrap">
+            <div class="avatar lg" id="profile-avatar">D</div>
+            <input type="file" id="profile-photo-input" class="profile-photo-input" accept="image/jpeg,image/png,image/gif,image/webp" />
+            <div class="profile-photo-actions">
+              <button type="button" class="btn btn-outline" id="change-photo-btn">Change Photo</button>
+              <button type="button" class="btn btn-danger" id="delete-photo-btn">Delete Photo</button>
+              <button type="button" class="btn btn-ghost" id="remove-photo-btn">Use Default</button>
+            </div>
+          </div>
+          <h2 class="profile-name" id="profile-name-display">Developer</h2>
+          <p class="profile-role" id="profile-role-display">Full Stack Developer</p>
+
+          <div class="profile-stats">
+            <div class="profile-stat-row">
+              <span class="text-muted text-sm">Account Created</span>
+              <span style="font-size:13px; font-weight:500;" id="account-created">-</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="text-muted text-sm">Last Login</span>
+              <span style="font-size:13px; font-weight:500;" id="last-login">-</span>
+            </div>
+            <div class="profile-stat-row">
+              <span class="text-muted text-sm">Status</span>
+              <span class="badge badge-green" style="font-size:12px;" id="account-status">Online</span>
+            </div>
+          </div>
+
+          <a href="change-password.html" class="btn btn-outline w-full" style="justify-content:center; margin-top:20px;">Change Password</a>
+          <button type="button" id="forgot-password-btn" class="hint-link" style="display:inline-flex; justify-content:center; margin-top:12px; background:none; border:none; padding:0; cursor:pointer;">Forgot Password?</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:24px;">
+          <div class="card">
+            <div class="flex items-center justify-between mb-4" style="flex-wrap:wrap; gap:8px;">
+              <h3 style="font-size:18px; font-weight:600;">Developer Information</h3>
+              <button class="btn btn-primary" id="edit-toggle"><span id="edit-toggle-label">Edit Profile</span></button>
+            </div>
+
+            <div id="view-mode" class="info-grid">
+              <div class="info-row"><span class="info-label">Name</span><span class="info-value" style="text-transform:none;" id="view-name">Developer</span></div>
+              <div class="info-row"><span class="info-label">Role</span><span class="info-value" style="text-transform:none;">Full Stack Developer</span></div>
+              <div class="info-row"><span class="info-label">Gender</span><span class="info-value" style="text-transform:none;" id="view-gender">Prefer not to say</span></div>
+              <div class="info-row"><span class="info-label">Location</span><span class="info-value" style="text-transform:none;">Parasan, Molave, Zamboanga Del Sur</span></div>
+              <div class="info-row"><span class="info-label">Contact</span><span class="info-value" style="text-transform:none;"><a href="mailto:francisrobert.ebarsabal@nmsc.edu.ph" class="hint-link" id="view-email">francisrobert.ebarsabal@nmsc.edu.ph</a>&nbsp;|&nbsp;<a href="tel:09083320528" class="hint-link">09083320528</a></span></div>
+              <div class="info-row"><span class="info-label">Skills</span><span class="info-value" style="text-transform:none;">Problem-solving, Team Collaboration, Communication, System Analysis</span></div>
+              <div class="info-row"><span class="info-label">Technical Skills</span><span class="info-value" style="text-transform:none;">HTML5, CSS3, JavaScript, React, PHP, MySQL, XAMPP, Responsive UI Design</span></div>
+              <div class="info-row"><span class="info-label">Specialization</span><span class="info-value" style="text-transform:none;">Building scalable web applications and modern full-stack systems.</span></div>
+            </div>
+
+            <div id="edit-mode" style="display:none;">
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div class="form-group"><label class="form-label">First Name</label><input id="edit-first-name" type="text" class="form-input" /></div>
+                <div class="form-group"><label class="form-label">Last Name</label><input id="edit-last-name" type="text" class="form-input" /></div>
+                <div class="form-group"><label class="form-label">Email</label><input id="edit-email" type="email" class="form-input" /></div>
+                <div class="form-group"><label class="form-label">Gender</label><select id="edit-gender" class="form-select"><option value="prefer_not_to_say">Prefer not to say</option><option value="male">Male</option><option value="female">Female</option></select></div>
+                <div class="form-group"><label class="form-label">Role</label><input type="text" class="form-input" disabled id="edit-role-field" value="Full Stack Developer" style="opacity:.6;" /></div>
+                <div class="flex gap-2" style="margin-top:4px;">
+                  <button class="btn btn-outline" id="cancel-edit">Cancel</button>
+                  <button class="btn btn-primary" id="save-profile">Save Changes</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../style/layout-fixed.js"></script>
+<script>
+const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+let currentProfile = null;
+let isEditing = false;
+let selectedProfileImageFile = null;
+
+function defaultProfileImageUrl() {
+  return `${window.location.origin}${APP_BASE}/front-end/developer-profile/default-profile%20pic.jpg`;
+}
+
+function initialsFromName(name) {
+  return (String(name || '').trim().charAt(0) || 'D').toUpperCase();
+}
+
+function avatarImageMarkup(imageUrl, altText, fallbackLetter) {
+  const safeUrl = imageUrl || defaultProfileImageUrl();
+  const safeAlt = altText || 'Profile photo';
+  const safeLetter = initialsFromName(fallbackLetter);
+  return `<img src="${safeUrl}" alt="${safeAlt}" onerror="this.onerror=null;this.parentElement.textContent='${safeLetter}';" />`;
+}
+
+function formatDate(value) {
+  if (!value) return 'Not available';
+  const date = new Date(String(value).replace(' ', 'T'));
+  if (Number.isNaN(date.getTime())) return 'Not available';
+  return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function refreshUI(profile) {
+  const fullName = [profile.first_name || '', profile.last_name || ''].filter(Boolean).join(' ') || 'Developer';
+  const roleLabel = 'Full Stack Developer';
+const genderLabel = profile.gender === 'male' ? 'Male' : profile.gender === 'female' ? 'Female' : 'Prefer not to say';
+const profileImageUrl = profile.profile_image_url || defaultProfileImageUrl();
+  const hasCustomProfileImage = !!(profile.profile_image_path || '').trim();
+
+  document.getElementById('profile-avatar').innerHTML = avatarImageMarkup(profileImageUrl, 'Developer profile photo', fullName);
+  document.getElementById('profile-name-display').textContent = fullName;
+  document.getElementById('profile-role-display').textContent = roleLabel;
+  document.getElementById('view-name').textContent = fullName;
+  document.getElementById('view-gender').textContent = genderLabel;
+  document.getElementById('account-created').textContent = formatDate(profile.created_at);
+  document.getElementById('last-login').textContent = formatDate(profile.last_login_at);
+  document.getElementById('account-status').textContent = profile.is_active == 1 ? 'Online' : 'Inactive';
+
+  const emailLink = document.getElementById('view-email');
+  emailLink.textContent = profile.email || '';
+  emailLink.href = `mailto:${profile.email || ''}`;
+
+  if (window.portalAuthStorage) {
+    window.portalAuthStorage.set('displayName', fullName);
+    window.portalAuthStorage.set('userEmail', profile.email || '');
+    window.portalAuthStorage.set('userRole', profile.role || 'superadmin');
+    window.portalAuthStorage.set('isAuthenticated', 'true');
+    window.portalAuthStorage.set('accountId', String(profile.admin_account_id || ''));
+    window.portalAuthStorage.set('userImage', profileImageUrl);
+  }
+
+  const nameEl = document.getElementById('user-name');
+  const avatarEl = document.getElementById('user-avatar');
+  const roleEl = document.getElementById('user-role');
+  if (nameEl) nameEl.textContent = fullName;
+  if (avatarEl) avatarEl.innerHTML = avatarImageMarkup(profileImageUrl, fullName, fullName);
+  if (roleEl) roleEl.textContent = roleLabel;
+
+  const deletePhotoBtn = document.getElementById('delete-photo-btn');
+  if (deletePhotoBtn) {
+    deletePhotoBtn.disabled = !hasCustomProfileImage;
+    deletePhotoBtn.style.opacity = hasCustomProfileImage ? '1' : '0.6';
+    deletePhotoBtn.style.cursor = hasCustomProfileImage ? 'pointer' : 'not-allowed';
+  }
+}
+
+function setEditMode(nextEditing) {
+  isEditing = nextEditing;
+  document.getElementById('view-mode').style.display = isEditing ? 'none' : '';
+  document.getElementById('edit-mode').style.display = isEditing ? '' : 'none';
+  document.getElementById('edit-toggle-label').textContent = isEditing ? 'Cancel' : 'Edit Profile';
+
+  if (isEditing && currentProfile) {
+    document.getElementById('edit-first-name').value = currentProfile.first_name || '';
+    document.getElementById('edit-last-name').value = currentProfile.last_name || '';
+    document.getElementById('edit-email').value = currentProfile.email || '';
+    document.getElementById('edit-gender').value = currentProfile.gender || 'prefer_not_to_say';
+  }
+}
+
+function resetSelectedProfileImage() {
+  selectedProfileImageFile = null;
+  const input = document.getElementById('profile-photo-input');
+  if (input) {
+    input.value = '';
+  }
+}
+
+async function submitProfileUpdate({ firstName, lastName, email, gender, profileImageFile = null, removeProfileImage = false, loadingTitle = 'Saving Profile', loadingText = 'Please wait while we update your profile.' }) {
+  Swal.fire({
+    title: loadingTitle,
+    text: loadingText,
+    allowOutsideClick: false,
+    allowEscapeKey: false,
+    didOpen: () => Swal.showLoading()
+  });
+
+  const formData = new FormData();
+  formData.append('first_name', firstName);
+  formData.append('last_name', lastName);
+  formData.append('email', email);
+  formData.append('gender', gender);
+
+  if (removeProfileImage) {
+    formData.append('remove_profile_image', '1');
+  }
+
+  if (profileImageFile) {
+    formData.append('profile_image', profileImageFile);
+  }
+
+  const response = await fetch(`${BASE_URL}/admin/profile.php`, {
+    method: 'POST',
+    body: formData,
+    credentials: 'same-origin'
+  });
+
+  const data = await response.json();
+  Swal.close();
+  return data;
+}
+
+async function loadProfile() {
+  try {
+    const response = await fetch(`${BASE_URL}/admin/profile.php`, { credentials: 'same-origin' });
+    const data = await response.json();
+    if (data.status !== 'success') {
+      if (data.message === 'Unauthorized. Please log in.') {
+        window.portalAuthStorage?.clearAuthState();
+        window.location.href = 'login.html';
+        return;
+      }
+      throw new Error(data.message || 'Unable to load profile.');
+    }
+    currentProfile = data.profile;
+    refreshUI(currentProfile);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+document.getElementById('edit-toggle').addEventListener('click', function() {
+  setEditMode(!isEditing);
+});
+
+document.getElementById('change-photo-btn').addEventListener('click', function() {
+  document.getElementById('profile-photo-input').click();
+});
+
+document.getElementById('profile-photo-input').addEventListener('change', function(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    Swal.fire({ icon: 'error', title: 'Invalid File', text: 'Please select a valid image file.', confirmButtonColor: '#6b21a8' });
+    resetSelectedProfileImage();
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    Swal.fire({ icon: 'error', title: 'File Too Large', text: 'Please choose an image smaller than 5 MB.', confirmButtonColor: '#6b21a8' });
+    resetSelectedProfileImage();
+    return;
+  }
+
+  selectedProfileImageFile = file;
+  const reader = new FileReader();
+  reader.onload = async function(loadEvent) {
+    document.getElementById('profile-avatar').innerHTML = `<img src="${loadEvent.target.result}" alt="Developer profile photo preview" />`;
+
+    try {
+      const data = await submitProfileUpdate({
+        firstName: currentProfile?.first_name || '',
+        lastName: currentProfile?.last_name || '',
+        email: currentProfile?.email || '',
+        gender: currentProfile?.gender || 'prefer_not_to_say',
+        profileImageFile: file,
+        loadingTitle: 'Uploading Photo',
+        loadingText: 'Please wait while we update your profile photo.'
+      });
+
+      if (data.status !== 'success') {
+        await Swal.fire({ icon: 'error', title: 'Upload Failed', text: data.message || 'Unable to update the profile photo.', confirmButtonColor: '#6b21a8' });
+        resetSelectedProfileImage();
+        await loadProfile();
+        return;
+      }
+
+      resetSelectedProfileImage();
+      await loadProfile();
+      await Swal.fire({ icon: 'success', title: 'Photo Updated', text: 'Profile photo updated successfully.', confirmButtonColor: '#6b21a8' });
+    } catch (error) {
+      console.error(error);
+      Swal.close();
+      resetSelectedProfileImage();
+      await loadProfile();
+      await Swal.fire({ icon: 'error', title: 'Upload Failed', text: 'Unable to update the profile photo right now.', confirmButtonColor: '#6b21a8' });
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+async function resetProfilePhoto() {
+  if (!currentProfile || !(currentProfile.profile_image_path || '').trim()) {
+    return;
+  }
+
+  const confirmation = await Swal.fire({
+    icon: 'question',
+    title: 'Use default profile photo?',
+    text: 'Your custom profile image will be removed and replaced with the default image.',
+    showCancelButton: true,
+    confirmButtonColor: '#6b21a8',
+    cancelButtonColor: '#6b7280',
+    confirmButtonText: 'Use Default'
+  });
+
+  if (!confirmation.isConfirmed) {
+    return;
+  }
+
+  try {
+    const data = await submitProfileUpdate({
+      firstName: currentProfile?.first_name || '',
+      lastName: currentProfile?.last_name || '',
+      email: currentProfile?.email || '',
+      gender: currentProfile?.gender || 'prefer_not_to_say',
+      removeProfileImage: true,
+      loadingTitle: 'Updating Photo',
+      loadingText: 'Please wait while we reset your profile photo.'
+    });
+
+    if (data.status !== 'success') {
+      await Swal.fire({ icon: 'error', title: 'Update Failed', text: data.message || 'Unable to reset the profile photo.', confirmButtonColor: '#6b21a8' });
+      return;
+    }
+
+    resetSelectedProfileImage();
+    await loadProfile();
+    await Swal.fire({ icon: 'success', title: 'Photo Updated', text: 'Default profile photo restored.', confirmButtonColor: '#6b21a8' });
+  } catch (error) {
+    console.error(error);
+    Swal.close();
+    await Swal.fire({ icon: 'error', title: 'Update Failed', text: 'Unable to reset the profile photo right now.', confirmButtonColor: '#6b21a8' });
+  }
+}
+
+document.getElementById('delete-photo-btn').addEventListener('click', resetProfilePhoto);
+document.getElementById('remove-photo-btn').addEventListener('click', resetProfilePhoto);
+
+document.getElementById('cancel-edit').addEventListener('click', function(event) {
+  event.preventDefault();
+  setEditMode(false);
+});
+
+document.getElementById('forgot-password-btn').addEventListener('click', async () => {
+  const email = currentProfile?.email || window.portalAuthStorage?.get('userEmail') || '';
+  if (!email) {
+    await Swal.fire({ icon: 'warning', title: 'Email Required', text: 'Unable to determine your email for password reset.', confirmButtonColor: '#6b21a8' });
+    return;
+  }
+
+  try {
+    Swal.fire({ title: 'Sending Reset Link', text: 'Please wait while we send the reset email.', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
+    const formData = new FormData();
+    formData.append('email', email);
+
+    const response = await fetch(`${BASE_URL}/admin/request-password-reset.php`, { method: 'POST', body: formData });
+    const data = await response.json();
+    Swal.close();
+
+    if (data.status !== 'success') {
+      await Swal.fire({ icon: 'error', title: 'Unable to Send Email', text: data.message || 'Unable to send reset email.', confirmButtonColor: '#6b21a8' });
+      return;
+    }
+
+    await Swal.fire({ icon: 'success', title: 'Email Sent', text: data.message || 'Password reset email sent. Please check your inbox.', confirmButtonColor: '#6b21a8' });
+  } catch (error) {
+    console.error(error);
+    Swal.close();
+    await Swal.fire({ icon: 'error', title: 'Unable to Send Email', text: 'Unable to send reset email right now.', confirmButtonColor: '#6b21a8' });
+  }
+});
+
+document.getElementById('save-profile').addEventListener('click', async function(event) {
+  event.preventDefault();
+  const firstName = document.getElementById('edit-first-name').value.trim();
+  const lastName = document.getElementById('edit-last-name').value.trim();
+  const email = document.getElementById('edit-email').value.trim();
+  const gender = document.getElementById('edit-gender').value;
+
+  try {
+    const data = await submitProfileUpdate({
+      firstName,
+      lastName,
+      email,
+      gender,
+      loadingTitle: 'Saving Profile',
+      loadingText: 'Please wait while we update your profile.'
+    });
+
+    if (data.status !== 'success') {
+      await Swal.fire({ icon: 'error', title: 'Update Failed', text: data.message || 'Unable to update profile.', confirmButtonColor: '#6b21a8' });
+      return;
+    }
+
+    await loadProfile();
+    resetSelectedProfileImage();
+    localStorage.setItem('superadmin_profile_last_updated', String(Date.now()));
+    setEditMode(false);
+    await Swal.fire({ icon: data.email_changed ? 'info' : 'success', title: data.email_changed ? 'Verify New Email' : 'Profile Updated', text: data.message || (data.email_changed ? 'Please verify your new email address.' : 'Profile updated successfully.'), confirmButtonColor: '#6b21a8' });
+  } catch (error) {
+    console.error(error);
+    Swal.close();
+    await Swal.fire({ icon: 'error', title: 'Update Failed', text: 'Unable to update profile right now.', confirmButtonColor: '#6b21a8' });
+  }
+});
+
+loadProfile();
+if (window.setupAdminAutoRefresh) {
+  window.setupAdminAutoRefresh(loadProfile, { shouldRefresh: () => !isEditing });
+}
+</script>
+</body>
+</html>

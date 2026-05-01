@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Admin - Menu</title>
+  <link rel="stylesheet" href="../style/base.css" />
+  <style>
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .menu-table th,
+    .menu-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+    }
+    .menu-table thead th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--bg);
+    }
+    .menu-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .price-cell {
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    @media (max-width: 980px) {
+      .menu-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div class="main-content">
+    <header class="topbar"><h2>Admin</h2></header>
+    <main class="page-content space-y-6">
+      <div>
+        <h2 style="font-size:24px; font-weight:700;">Menu Pricing</h2>
+        <p class="text-muted mt-2">View frosting types and finished styles with their prices.</p>
+      </div>
+
+      <div class="menu-grid">
+        <div class="card">
+          <div class="flex items-center justify-between" style="gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <h3 style="font-size:18px; font-weight:600;">Frosting Types</h3>
+            <input id="frostings-search" type="search" class="form-input" placeholder="Search frostings..." style="width:190px;" />
+          </div>
+          <div class="table-wrap">
+            <table class="menu-table">
+              <thead>
+                <tr>
+                  <th>Frosting Type</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody id="frostings-body">
+                <tr><td colspan="2" class="text-muted">Loading frosting types...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" id="frostings-pagination"></div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between" style="gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <h3 style="font-size:18px; font-weight:600;">Finished Styles</h3>
+            <input id="finishes-search" type="search" class="form-input" placeholder="Search finishes..." style="width:190px;" />
+          </div>
+          <div class="table-wrap">
+            <table class="menu-table">
+              <thead>
+                <tr>
+                  <th>Finished Style</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody id="finishes-body">
+                <tr><td colspan="2" class="text-muted">Loading finished styles...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" id="finishes-pagination"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../style/layout-fixed.js"></script>
+<script src="../style/table-pagination.js"></script>
+<script>
+  const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+  const menuPageSize = 10;
+  let frostings = [];
+  let finishes = [];
+
+  function formatPrice(value) {
+    const amount = Number(value);
+    if (Number.isNaN(amount)) return "N/A";
+    return amount.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
+  }
+
+  function renderRows(targetId, rows, labelKey, paginationId, searchId) {
+    const tbody = document.getElementById(targetId);
+    const search = document.getElementById(searchId).value.trim().toLowerCase();
+    const filteredRows = (Array.isArray(rows) ? rows : []).filter(row => {
+      return !search || [
+        row[labelKey],
+        formatPrice(row.price)
+      ].join(' ').toLowerCase().includes(search);
+    });
+    const page = window.AdminTablePager.paginate(filteredRows, 1, menuPageSize);
+    if (filteredRows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" class="text-muted">No data available.</td></tr>';
+      window.AdminTablePager.render(document.getElementById(paginationId), {
+        totalItems: 0,
+        totalPages: 1,
+        currentPage: 1,
+        start: 0,
+        end: 0
+      }, () => {});
+      return;
+    }
+
+    const renderPage = (pageNumber) => {
+      const currentPage = window.AdminTablePager.paginate(filteredRows, pageNumber, menuPageSize);
+      tbody.innerHTML = currentPage.items.map((row) => `
+        <tr>
+          <td>${row[labelKey] || "-"}</td>
+          <td class="price-cell">${formatPrice(row.price)}</td>
+        </tr>
+      `).join("");
+
+      window.AdminTablePager.render(document.getElementById(paginationId), currentPage, renderPage);
+    };
+
+    renderPage(page.currentPage);
+  }
+
+  async function loadMenuPricing() {
+    try {
+      const response = await fetch(`${BASE_URL}/menu/get.php`);
+      const data = await response.json();
+
+      if (data.status !== "success") {
+        throw new Error(data.message || "Unable to load menu pricing.");
+      }
+
+      frostings = data.frostings || [];
+      finishes = data.finishes || [];
+      renderRows("frostings-body", frostings, "name", "frostings-pagination", "frostings-search");
+      renderRows("finishes-body", finishes, "name", "finishes-pagination", "finishes-search");
+    } catch (error) {
+      console.error(error);
+      document.getElementById("frostings-body").innerHTML = '<tr><td colspan="2" class="text-muted">Unable to load frosting types.</td></tr>';
+      document.getElementById("finishes-body").innerHTML = '<tr><td colspan="2" class="text-muted">Unable to load finished styles.</td></tr>';
+    }
+  }
+
+  document.getElementById("frostings-search").addEventListener("input", () => {
+    renderRows("frostings-body", frostings, "name", "frostings-pagination", "frostings-search");
+  });
+  document.getElementById("finishes-search").addEventListener("input", () => {
+    renderRows("finishes-body", finishes, "name", "finishes-pagination", "finishes-search");
+  });
+  loadMenuPricing();
+</script>
+</body>
+</html>

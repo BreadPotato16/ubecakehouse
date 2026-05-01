@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Admin - Login</title>
+  <link rel="stylesheet" href="../style/base.css" />
+  <link rel="stylesheet" href="../style/login.css" />
+</head>
+<body class="login-body">
+  <div id="panel-login" class="auth-panel active">
+    <div class="auth-card">
+      <div class="auth-icon">
+        <svg fill="none" viewBox="0 0 32 32">
+          <path d="M26.667 28V17.333A2.667 2.667 0 0024 14.667H8A2.667 2.667 0 005.333 17.333V28" stroke="#fff" stroke-width="2.667" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.333 21.333S6 20 8 20s2.667 2.667 5.333 2.667S16.667 20 18.667 20s2.666 2.667 5.333 2.667S26.667 21.333 26.667 21.333" stroke="#fff" stroke-width="2.667" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2.667 28H29.333M9.333 10.667v4M16 10.667v4M22.667 10.667v4" stroke="#fff" stroke-width="2.667" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9.333 5.333h.014M16 5.333h.013M22.667 5.333h.013" stroke="#fff" stroke-width="2.667" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to UbeCakeHouse Admin</p>
+
+      <div id="login-error" class="alert-error" style="display:none;"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="email">Email address</label>
+          <input id="email" type="email" class="form-input" placeholder="you@cakehouse.com" autocomplete="email" />
+        </div>
+
+        <div class="form-group" style="margin-top:16px;">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-wrap">
+            <input id="password" type="password" class="form-input" placeholder="........" />
+            <button type="button" class="input-icon" id="toggle-password" title="Show password" aria-label="Toggle password visibility">
+              <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eye-off-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="text-align:right; margin-top:8px;">
+          <button type="button" class="link-btn" id="show-forgot">Forgot password?</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="margin-top:20px; justify-content:center;">
+          Sign in
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="panel-forgot" class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-icon">
+        <svg fill="none" viewBox="0 0 32 32">
+          <rect x="4" y="13.333" width="24" height="17.333" rx="2.667" stroke="#fff" stroke-width="2.667"/>
+          <path d="M10.667 13.333V9.333a5.333 5.333 0 0110.666 0v4" stroke="#fff" stroke-width="2.667" stroke-linecap="round"/>
+          <circle cx="16" cy="22" r="1.5" fill="#fff"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Forgot password?</h1>
+      <p class="auth-sub">Enter your admin email and we will send a reset link.</p>
+      <div id="forgot-error" class="alert-error" style="display:none;"></div>
+      <form id="forgot-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reset-email">Email address</label>
+          <input id="reset-email" type="email" class="form-input" placeholder="you@cakehouse.com" />
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="margin-top:20px; justify-content:center;">
+          Send reset link
+        </button>
+      </form>
+      <div style="text-align:center; margin-top:16px;">
+        <button class="link-btn" id="back-to-login">Back to sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-reset" class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-icon">
+        <svg fill="none" viewBox="0 0 32 32">
+          <rect x="4" y="13.333" width="24" height="17.333" rx="2.667" stroke="#fff" stroke-width="2.667"/>
+          <path d="M10.667 13.333V9.333a5.333 5.333 0 0110.666 0v4" stroke="#fff" stroke-width="2.667" stroke-linecap="round"/>
+          <circle cx="16" cy="22" r="1.5" fill="#fff"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Set new password</h1>
+      <p class="auth-sub">Choose a strong password for your account.</p>
+      <div id="reset-error" class="alert-error" style="display:none;"></div>
+      <form id="reset-form" novalidate>
+        <div class="form-group">
+          <label class="form-label">New password</label>
+          <div class="input-wrap">
+            <input id="new-password" type="password" class="form-input" placeholder="........" />
+            <button type="button" class="input-icon" data-target="new-password" aria-label="Toggle password visibility">
+              <svg class="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-off-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label class="form-label">Confirm new password</label>
+          <div class="input-wrap">
+            <input id="confirm-password" type="password" class="form-input" placeholder="........" />
+            <button type="button" class="input-icon" data-target="confirm-password" aria-label="Toggle password visibility">
+              <svg class="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg class="eye-off-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="display:none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" style="margin-top:20px; justify-content:center;">
+          Reset password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    const mode = params.get('mode');
+    const returnUrl = params.get('return');
+    let isResettingPassword = false;
+    const swalApi = (() => {
+      if (window.Swal) {
+        return window.Swal;
+      }
+
+      return {
+        fire: async options => {
+          const title = options?.title || 'Notice';
+          const text = options?.text || '';
+          window.alert(text ? `${title}\n\n${text}` : title);
+          return { isConfirmed: true };
+        },
+        close: () => {},
+        showLoading: () => {}
+      };
+    })();
+    const showPanel = name => {
+      document.querySelectorAll('.auth-panel').forEach(panel => panel.classList.remove('active'));
+      document.getElementById(`panel-${name}`).classList.add('active');
+    };
+    const showErr = (id, msg) => {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = '';
+    };
+    const hideErr = id => {
+      document.getElementById(id).style.display = 'none';
+    };
+
+    if (token) {
+      showPanel('reset');
+    } else if (mode === 'forgot') {
+      showPanel('forgot');
+    }
+
+    document.getElementById('toggle-password').addEventListener('click', () => {
+      const input = document.getElementById('password');
+      const eyeIcon = document.getElementById('eye-icon');
+      const eyeOffIcon = document.getElementById('eye-off-icon');
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (eyeIcon && eyeOffIcon) {
+        eyeIcon.style.display = isHidden ? 'none' : '';
+        eyeOffIcon.style.display = isHidden ? '' : 'none';
+      }
+    });
+
+    document.querySelectorAll('[data-target]').forEach(button => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.target);
+        const eyeOn = button.querySelector('.eye-icon');
+        const eyeOff = button.querySelector('.eye-off-icon');
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        if (eyeOn && eyeOff) {
+          eyeOn.style.display = isHidden ? 'none' : '';
+          eyeOff.style.display = isHidden ? '' : 'none';
+        }
+      });
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      hideErr('login-error');
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        showErr('login-error', 'Email and password are required.');
+        return;
+      }
+
+      try {
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', password);
+
+    const response = await fetch(`${BASE_URL}/admin/login.php`, {
+      method: 'POST',
+      headers: { 'X-Portal-Role': 'admin' },
+      body: formData,
+      credentials: 'same-origin'
+    });
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          showErr('login-error', data.message || 'Invalid email or password.');
+          return;
+        }
+        if (data.user.role !== 'admin') {
+          showErr('login-error', 'Access denied. This login is for admin accounts only.');
+          return;
+        }
+
+        const fullName = [data.user.first_name || '', data.user.last_name || ''].filter(Boolean).join(' ') || 'Admin';
+        localStorage.setItem('isAuthenticated', 'true');
+        localStorage.setItem('userRole', 'admin');
+        localStorage.setItem('displayName', fullName);
+        localStorage.setItem('userEmail', data.user.email || '');
+        localStorage.setItem('accountId', String(data.user.id));
+        window.location.href = 'dashboard.html';
+      } catch (error) {
+        console.error(error);
+        showErr('login-error', 'Unable to log in right now.');
+      }
+    });
+
+    document.getElementById('show-forgot').addEventListener('click', () => showPanel('forgot'));
+    document.getElementById('back-to-login').addEventListener('click', () => {
+      if (mode === 'forgot' && returnUrl) {
+        window.location.href = returnUrl;
+        return;
+      }
+      showPanel('login');
+    });
+
+    if (mode === 'forgot' && returnUrl) {
+      document.getElementById('back-to-login').textContent = 'Back to dashboard';
+    }
+
+    document.getElementById('forgot-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      hideErr('forgot-error');
+
+      const email = document.getElementById('reset-email').value.trim();
+      if (!email) {
+        await swalApi.fire({
+          icon: 'warning',
+          title: 'Email Required',
+          text: 'Please enter your email.',
+          confirmButtonColor: '#6b21a8'
+        });
+        return;
+      }
+
+      try {
+        swalApi.fire({
+          title: 'Sending Reset Link',
+          text: 'Please wait while we send the reset email.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => swalApi.showLoading()
+        });
+
+        const formData = new FormData();
+        formData.append('email', email);
+
+        const response = await fetch(`${BASE_URL}/admin/request-password-reset.php`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        swalApi.close();
+
+        if (data.status !== 'success') {
+          await swalApi.fire({
+            icon: 'error',
+            title: 'Unable to Send Email',
+            text: data.message || 'Unable to send reset email.',
+            confirmButtonColor: '#6b21a8'
+          });
+          return;
+        }
+
+        await swalApi.fire({
+          icon: 'success',
+          title: 'Email Sent',
+          text: data.message || 'Password reset email sent. Please check your inbox.',
+          confirmButtonColor: '#6b21a8'
+        });
+        showPanel('login');
+      } catch (error) {
+        console.error(error);
+        swalApi.close();
+        await swalApi.fire({
+          icon: 'error',
+          title: 'Unable to Send Email',
+          text: 'Unable to send reset email right now.',
+          confirmButtonColor: '#6b21a8'
+        });
+      }
+    });
+
+    document.getElementById('reset-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (isResettingPassword) {
+        return;
+      }
+      hideErr('reset-error');
+
+      const newPassword = document.getElementById('new-password').value;
+      const confirmPassword = document.getElementById('confirm-password').value;
+      const resetSubmitButton = document.querySelector('#reset-form button[type="submit"]');
+
+      if (!token) {
+        showErr('reset-error', 'Reset token missing or invalid.');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showErr('reset-error', 'Passwords do not match.');
+        return;
+      }
+      if (newPassword.length < 8) {
+        showErr('reset-error', 'Password must be at least 8 characters.');
+        return;
+      }
+
+      try {
+        isResettingPassword = true;
+        if (resetSubmitButton) {
+          resetSubmitButton.disabled = true;
+        }
+        swalApi.fire({
+          title: 'Resetting Password',
+          text: 'Please wait while we update your password.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => swalApi.showLoading()
+        });
+
+        const response = await fetch(`${BASE_URL}/admin/reset-password.php?token=${encodeURIComponent(token)}`, {
+          method: 'POST',
+          body: new URLSearchParams({ password: newPassword })
+        });
+        const data = await response.json();
+        swalApi.close();
+
+        if (data.status !== 'success') {
+          showErr('reset-error', data.message || 'Unable to reset password.');
+          return;
+        }
+
+        await swalApi.fire({ icon: 'success', title: 'Password Reset', text: 'Password reset successful!', confirmButtonColor: '#6f2da8' });
+        window.location.href = 'login.html';
+      } catch (error) {
+        console.error(error);
+        swalApi.close();
+        showErr('reset-error', 'Unable to reset password right now.');
+      } finally {
+        isResettingPassword = false;
+        if (resetSubmitButton) {
+          resetSubmitButton.disabled = false;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

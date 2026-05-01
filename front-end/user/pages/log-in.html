@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In - UbeCakeHouse</title>
+
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap CSS for modal -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="../style/log-in-style/log-in.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input {
+      padding-right: 44px;
+    }
+
+    .input-icon {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px;
+      color: #b0b0be;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .strength-bar {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .strength-segment {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: #e2e2e8;
+      transition: background 0.3s ease;
+    }
+
+    .strength-label {
+      min-height: 18px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: #b0b0be;
+      transition: color 0.3s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="landing.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <div id="loginPanel">
+        <h1>Log In</h1>
+        <p class="description">Enter your email and password to continue.</p>
+        <div id="noticeBanner" class="alert" style="display:none;"></div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" />
+            <span class="error-msg" id="email-error"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="password-label">
+              <span>Password</span>
+              <a class="forgot-link" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Forgot password?</a>
+            </label>
+            <div class="input-wrap">
+              <input type="password" id="password" />
+              <button type="button" id="eye-btn"
+                style="position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:2px;color:#b0b0be;"
+                aria-label="Toggle password">
+                <svg id="eye-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg id="eye-off-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <span class="error-msg" id="password-error"></span>
+          </div>
+
+          <button type="submit" class="btn">Log In</button>
+          <p class="text-center register-link">
+            Don't have an account?
+            <a href="register.html" class="text-primary">Sign up</a>
+          </p>
+        </form>
+      </div>
+
+      <div id="resetPanel" style="display:none;">
+        <h1>Reset Password</h1>
+        <p class="description" id="resetDescription">Choose a new password for your account.</p>
+        <form id="resetForm">
+          <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <div class="input-wrap">
+              <input type="password" id="newPassword" />
+              <button type="button" class="input-icon" data-target="newPassword" aria-label="Toggle password visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <div class="strength-bar" id="reset-strength-bar">
+              <div class="strength-segment" id="reset-seg1"></div>
+              <div class="strength-segment" id="reset-seg2"></div>
+              <div class="strength-segment" id="reset-seg3"></div>
+              <div class="strength-segment" id="reset-seg4"></div>
+            </div>
+            <div class="strength-label" id="reset-strength-label"></div>
+          </div>
+          <div class="form-group">
+            <label for="confirmNewPassword">Confirm Password</label>
+            <div class="input-wrap">
+              <input type="password" id="confirmNewPassword" />
+              <button type="button" class="input-icon" data-target="confirmNewPassword" aria-label="Toggle password visibility">
+                <svg class="eye-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-off-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+            <span class="error-msg" id="reset-error"></span>
+          </div>
+          <button type="submit" class="btn">Reset Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="forgotPasswordModalLabel">Forgot Password</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="forgotPasswordForm">
+            <div class="mb-3">
+              <label for="forgotEmail" class="form-label">Email address</label>
+              <input type="email" class="form-control" id="forgotEmail" required>
+              <div class="invalid-feedback">
+                Please enter your email.
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Send Reset Link</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get('mode');
+    const scope = params.get('scope');
+    const token = params.get('token');
+    const resetStrengthColors = ['#dc2626', '#f97316', '#eab308', '#16a34a'];
+    const resetStrengthNames = ['Weak', 'Fair', 'Good', 'Strong'];
+
+    function showNotice(message) {
+      const notice = document.getElementById('noticeBanner');
+      notice.style.display = '';
+      notice.innerHTML = `<span class="alert-icon">i</span>${message}`;
+    }
+
+    function clearCustomerStorage() {
+      ['customer_id', 'first_name', 'last_name', 'email', 'isAuthenticated', 'userRole', 'displayName', 'userEmail', 'accountId', 'pending_order', 'last_order_id'].forEach(key => localStorage.removeItem(key));
+    }
+
+    function clearStaffStorage() {
+      ['staff_user_id', 'staff_first_name', 'staff_last_name', 'staff_email'].forEach(key => localStorage.removeItem(key));
+    }
+
+    function clearAdminStorage() {
+      ['isAuthenticated', 'userRole', 'displayName', 'userEmail', 'accountId'].forEach(key => localStorage.removeItem(key));
+    }
+
+    function clearPortalStorage(portal) {
+      [`${portal}_isAuthenticated`, `${portal}_userRole`, `${portal}_displayName`, `${portal}_userEmail`, `${portal}_accountId`].forEach(key => localStorage.removeItem(key));
+    }
+
+    function calcStrength(password) {
+      let score = 0;
+      if (password.length >= 8) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+      return score;
+    }
+
+    function wireResetStrengthMeter() {
+      const input = document.getElementById('newPassword');
+      const label = document.getElementById('reset-strength-label');
+      const segments = [
+        document.getElementById('reset-seg1'),
+        document.getElementById('reset-seg2'),
+        document.getElementById('reset-seg3'),
+        document.getElementById('reset-seg4')
+      ];
+
+      input.addEventListener('input', () => {
+        const password = input.value;
+        const score = password.length ? calcStrength(password) : 0;
+        segments.forEach((segment, index) => {
+          segment.style.background = index < score ? resetStrengthColors[Math.max(score - 1, 0)] : '#e2e2e8';
+        });
+        label.textContent = password.length ? resetStrengthNames[Math.max(score - 1, 0)] : '';
+        label.style.color = password.length ? resetStrengthColors[Math.max(score - 1, 0)] : '#b0b0be';
+      });
+    }
+
+    function redirectByRole(user) {
+      if (user.role === 'customer') {
+        clearCustomerStorage();
+        const fullName = [user.first_name || '', user.last_name || ''].filter(Boolean).join(' ') || 'User';
+        localStorage.setItem('customer_id', String(user.id));
+        localStorage.setItem('first_name', user.first_name || '');
+        localStorage.setItem('last_name', user.last_name || '');
+        localStorage.setItem('email', user.email || '');
+        localStorage.setItem('isAuthenticated', 'true');
+        localStorage.setItem('userRole', 'customer');
+        localStorage.setItem('displayName', fullName);
+        localStorage.setItem('userEmail', user.email || '');
+        localStorage.setItem('accountId', String(user.id));
+        window.location.href = 'dashboard.html';
+        return;
+      }
+
+      if (user.role === 'staff') {
+        clearStaffStorage();
+        localStorage.setItem('staff_user_id', String(user.id));
+        localStorage.setItem('staff_first_name', user.first_name || '');
+        localStorage.setItem('staff_last_name', user.last_name || '');
+        window.location.href = '../../staff/pages/dashboard.html';
+        return;
+      }
+
+      clearAdminStorage();
+      clearPortalStorage(user.role);
+      const fullName = [user.first_name || '', user.last_name || ''].filter(Boolean).join(' ') || 'User';
+      localStorage.setItem('isAuthenticated', 'true');
+      localStorage.setItem('userRole', user.role);
+      localStorage.setItem('displayName', fullName);
+      localStorage.setItem('userEmail', user.email || '');
+      localStorage.setItem('accountId', String(user.id));
+      localStorage.setItem(`${user.role}_isAuthenticated`, 'true');
+      localStorage.setItem(`${user.role}_userRole`, user.role);
+      localStorage.setItem(`${user.role}_displayName`, fullName);
+      localStorage.setItem(`${user.role}_userEmail`, user.email || '');
+      localStorage.setItem(`${user.role}_accountId`, String(user.id));
+      window.location.href = user.role === 'superadmin' ? '../../superadmin/pages/dashboard.html' : '../../admin/pages/dashboard.html';
+    }
+
+    if (params.get('notice') === 'staff-pending') {
+      showNotice('Your staff registration was submitted. Please contact your admin for approval before logging in.');
+    }
+    if (params.get('verified') === 'true') {
+      showNotice('Your email has been verified. You can log in now.');
+    }
+
+    if (mode === 'reset' && token && scope) {
+      document.getElementById('loginPanel').style.display = 'none';
+      document.getElementById('resetPanel').style.display = '';
+      document.getElementById('resetDescription').textContent = `Choose a new password for your ${scope} account.`;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const email = document.getElementById("email");
+      const password = document.getElementById("password");
+      const emailError = document.getElementById("email-error");
+      const passwordError = document.getElementById("password-error");
+
+      emailError.textContent = "";
+      passwordError.textContent = "";
+      email.classList.remove("error");
+      password.classList.remove("error");
+
+      let hasError = false;
+      if (!email.value) {
+        emailError.textContent = "Email is required";
+        email.classList.add("error");
+        hasError = true;
+      }
+      if (!password.value) {
+        passwordError.textContent = "Password is required";
+        password.classList.add("error");
+        hasError = true;
+      }
+      if (hasError) return;
+
+      try {
+        const formData = new FormData();
+        formData.append("email", email.value.toLowerCase());
+        formData.append("password", password.value);
+
+        const response = await fetch(`${BASE_URL}/auth/log-in.php`, {
+          method: "POST",
+          body: formData,
+          credentials: 'same-origin'
+        });
+        const data = await response.json();
+
+        if (data.status !== "success") {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Login Failed',
+            text: data.message || 'Unable to log in.',
+            confirmButtonColor: '#6f2da8'
+          });
+          return;
+        }
+
+        redirectByRole(data.user);
+      } catch (error) {
+        console.error(error);
+        await Swal.fire({
+          icon: 'error',
+          title: 'Login Failed',
+          text: 'Something went wrong. Please try again.',
+          confirmButtonColor: '#6f2da8'
+        });
+      }
+    });
+
+    document.getElementById("forgotPasswordForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const forgotEmail = document.getElementById("forgotEmail");
+      if (!forgotEmail.value) {
+        forgotEmail.classList.add("is-invalid");
+        return;
+      }
+      forgotEmail.classList.remove("is-invalid");
+
+      try {
+        Swal.fire({
+          title: 'Sending reset email...',
+          text: 'Please wait a moment.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        const formData = new FormData();
+        formData.append("email", forgotEmail.value.toLowerCase());
+
+        const response = await fetch(`${BASE_URL}/auth/request-password-reset.php`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+        Swal.close();
+
+        if (data.status !== "success") {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Unable to Send Email',
+            text: data.message || 'Failed to send reset email.',
+            confirmButtonColor: '#6f2da8'
+          });
+          return;
+        }
+
+        const modal = bootstrap.Modal.getInstance(document.getElementById('forgotPasswordModal'));
+        modal.hide();
+        await Swal.fire({
+          icon: 'success',
+          title: 'Email Sent',
+          text: 'Reset instructions have been sent to your email.',
+          confirmButtonColor: '#6f2da8'
+        });
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        await Swal.fire({
+          icon: 'error',
+          title: 'Something Went Wrong',
+          text: 'Error sending reset email.',
+          confirmButtonColor: '#6f2da8'
+        });
+      }
+    });
+
+    document.getElementById('resetForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+      const resetError = document.getElementById('reset-error');
+      resetError.textContent = '';
+
+      if (!token || !scope) {
+        resetError.textContent = 'Reset link is invalid.';
+        return;
+      }
+      if (newPassword.length < 8) {
+        resetError.textContent = 'Password must be at least 8 characters.';
+        return;
+      }
+      if (newPassword !== confirmNewPassword) {
+        resetError.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      const endpointMap = {
+        customer: `${BASE_URL}/auth/reset-password.php?token=${encodeURIComponent(token)}`,
+        staff: `${BASE_URL}/staff/reset-password.php?token=${encodeURIComponent(token)}`,
+        admin: `${BASE_URL}/admin/reset-password.php?token=${encodeURIComponent(token)}`
+      };
+
+      try {
+        const response = await fetch(endpointMap[scope], {
+          method: 'POST',
+          body: new URLSearchParams({ password: newPassword })
+        });
+        const data = await response.json();
+        if (data.status !== 'success') {
+          resetError.textContent = data.message || 'Unable to reset password.';
+          return;
+        }
+
+        await Swal.fire({
+          icon: 'success',
+          title: 'Password Reset',
+          text: 'Your password has been updated. You can log in now.',
+          confirmButtonColor: '#6f2da8'
+        });
+        window.location.href = 'log-in.html';
+      } catch (error) {
+        console.error(error);
+        resetError.textContent = 'Unable to reset password right now.';
+      }
+    });
+
+    document.getElementById('eye-btn').addEventListener('click', function () {
+      const input = document.getElementById('password');
+      const eyeOn = document.getElementById('eye-icon');
+      const eyeOff = document.getElementById('eye-off-icon');
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      eyeOn.style.display = isPass ? 'none' : '';
+      eyeOff.style.display = isPass ? '' : 'none';
+    });
+
+    wireResetStrengthMeter();
+  </script>
+
+</body>
+
+</html>

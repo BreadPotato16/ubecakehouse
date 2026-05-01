@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Admin - Activity Log</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="../style/base.css" />
+  <link rel="stylesheet" href="../style/activity-log.css" />
+</head>
+<body>
+<div class="admin-layout">
+  <div class="main-content">
+    <header class="topbar"><h2>Admin</h2></header>
+    <main class="page-content space-y-6">
+      <div class="flex items-center justify-between" style="flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="font-size:24px; font-weight:700;">Activity Log</h2>
+          <p class="text-muted mt-2">Track all staff and admin actions.</p>
+        </div>
+        <div class="flex gap-2" style="flex-wrap:wrap;">
+          <input id="search-input" type="text" class="form-input" placeholder="Search staff or action..." style="width:220px;" />
+          <select id="type-filter" class="form-select" style="width:auto;">
+            <option value="all">All Types</option>
+            <option value="login">Login</option>
+            <option value="logout">Logout</option>
+            <option value="order">Order</option>
+            <option value="password">Password</option>
+            <option value="account">Account</option>
+          </select>
+          <div>
+            <label class="form-label" for="activity-date-from">From</label>
+            <input id="activity-date-from" type="date" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label" for="activity-date-to">To</label>
+            <input id="activity-date-to" type="date" class="form-input" />
+          </div>
+          <button class="btn btn-outline" id="activity-apply-dates">Apply Date</button>
+          <button class="btn btn-ghost" id="activity-clear-dates">Clear</button>
+        </div>
+      </div>
+
+      <div class="card log-card" style="padding:0;">
+        <div id="log-list"></div>
+        <p id="log-empty" style="display:none; padding:40px; text-align:center; color:var(--text-muted);">No activities match your filter.</p>
+      </div>
+      <div class="pagination-bar" id="activities-pagination"></div>
+    </main>
+  </div>
+</div>
+
+<script src="../style/layout-fixed.js"></script>
+<script src="../style/table-pagination.js"></script>
+<script>
+const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+const typeConfig = {
+  login: { label: 'Login', cls: 'type-login' },
+  logout: { label: 'Logout', cls: 'type-logout' },
+  order: { label: 'Order', cls: 'type-order' },
+  password: { label: 'Password', cls: 'type-password' },
+  account: { label: 'Account', cls: 'type-account' }
+};
+let activities = [];
+let isLoadingActivities = false;
+let pendingReload = false;
+let refreshTimer = null;
+let currentActivityPage = 1;
+const activitiesPageSize = 10;
+
+function handleUnauthorized(message) {
+    if (message === 'Unauthorized. Please log in.') {
+      window.portalAuthStorage?.clearAuthState();
+      window.location.href = 'login.html';
+      return true;
+    }
+  return false;
+}
+
+function initials(name) {
+  return String(name || 'A').split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase();
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function toSentenceCase(value) {
+  const text = String(value || '').replace(/_/g, ' ').trim();
+  if (!text) {
+    return 'Activity';
+  }
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function roleConfig(roleType) {
+  const normalized = String(roleType || 'admin').toLowerCase();
+  if (normalized === 'superadmin') {
+    return { label: 'Superadmin', cls: 'role-superadmin' };
+  }
+  if (normalized === 'staff') {
+    return { label: 'Staff', cls: 'role-staff' };
+  }
+  return { label: 'Admin', cls: 'role-admin' };
+}
+
+function parseActivityTime(value) {
+  if (!value) {
+    return null;
+  }
+
+  const text = String(value).trim();
+  const mysqlDateTime = text.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/);
+  const parsed = mysqlDateTime
+    ? new Date(`${mysqlDateTime[1]}T${mysqlDateTime[2]}+08:00`)
+    : new Date(text);
+
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function formatDateTime(value) {
+  if (!value) {
+    return 'Unknown time';
+  }
+
+  const parsed = parseActivityTime(value);
+  if (!parsed) {
+    return String(value);
+  }
+
+  return new Intl.DateTimeFormat('en-PH', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Manila'
+  }).format(parsed);
+}
+
+function formatRelativeTime(value) {
+  if (!value) {
+    return '';
+  }
+
+  const parsed = parseActivityTime(value);
+  if (!parsed) {
+    return '';
+  }
+
+  const diffMs = parsed.getTime() - Date.now();
+  const minutes = Math.round(diffMs / 60000);
+  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+
+  if (Math.abs(minutes) < 60) {
+    return rtf.format(minutes, 'minute');
+  }
+
+  const hours = Math.round(minutes / 60);
+  if (Math.abs(hours) < 24) {
+    return rtf.format(hours, 'hour');
+  }
+
+  const days = Math.round(hours / 24);
+  return rtf.format(days, 'day');
+}
+
+function buildDescription(activity, fullName) {
+  const action = toSentenceCase(activity.action_label || activity.action_type);
+  const details = String(activity.details || '').trim();
+
+  if (details) {
+    return {
+      title: action,
+      text: details
+    };
+  }
+
+  return {
+    title: action,
+    text: `${fullName} performed a ${String(activity.action_type || 'general')} activity.`
+  };
+}
+
+function renderLog() {
+  const search = document.getElementById('search-input').value.trim().toLowerCase();
+  const type = document.getElementById('type-filter').value;
+  const list = document.getElementById('log-list');
+  const empty = document.getElementById('log-empty');
+
+  const filtered = activities.filter(activity => {
+    const fullName = `${activity.first_name || ''} ${activity.last_name || ''}`.trim();
+    const matchesType = type === 'all' || activity.action_type === type;
+    const haystack = `${fullName} ${activity.action_label || ''} ${activity.details || ''}`.toLowerCase();
+    return matchesType && (!search || haystack.includes(search));
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '';
+    empty.style.display = '';
+    window.AdminTablePager.render(document.getElementById('activities-pagination'), {
+      totalItems: 0,
+      totalPages: 1,
+      currentPage: 1,
+      start: 0,
+      end: 0
+    }, () => {});
+    return;
+  }
+  empty.style.display = 'none';
+  const page = window.AdminTablePager.paginate(filtered, currentActivityPage, activitiesPageSize);
+  currentActivityPage = page.currentPage;
+
+  list.innerHTML = `
+    <div class="log-table-wrap table-responsive">
+      <table class="log-table table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Actor</th>
+            <th>Role Type</th>
+            <th>Type</th>
+            <th>Action</th>
+            <th>Description</th>
+            <th>Date & Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${page.items.map(activity => {
+    const config = typeConfig[activity.action_type] || typeConfig.account;
+    const role = roleConfig(activity.role_type);
+    const fullName = `${activity.first_name || ''} ${activity.last_name || ''}`.trim() || 'Unknown User';
+    const description = buildDescription(activity, fullName);
+    return `
+            <tr>
+              <td>
+                <div class="log-actor">
+                  <div class="log-avatar">${escapeHtml(initials(fullName))}</div>
+                  <div class="log-actor-copy">
+                    <span class="log-name">${escapeHtml(fullName)}</span>
+                    <span class="log-subtitle">Recorded account activity</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="role-badge ${role.cls}">${escapeHtml(role.label)}</span></td>
+              <td><span class="log-type-badge ${config.cls}">${escapeHtml(config.label)}</span></td>
+              <td><span class="log-action">${escapeHtml(toSentenceCase(activity.action_label || activity.action_type))}</span></td>
+              <td class="log-description">
+                <strong>${escapeHtml(description.title)}</strong>
+                <p class="log-description-text">${escapeHtml(description.text)}</p>
+              </td>
+              <td class="log-time">
+                <span class="log-date">${escapeHtml(formatDateTime(activity.created_at))}</span>
+                <span class="log-time-ago">${escapeHtml(formatRelativeTime(activity.created_at))}</span>
+              </td>
+            </tr>
+          `;
+  }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  window.AdminTablePager.render(document.getElementById('activities-pagination'), page, nextPage => {
+    currentActivityPage = nextPage;
+    renderLog();
+  });
+}
+
+async function loadActivities() {
+  if (isLoadingActivities) {
+    pendingReload = true;
+    return;
+  }
+
+  isLoadingActivities = true;
+
+  try {
+    const params = new URLSearchParams();
+    const search = document.getElementById('search-input').value.trim();
+    const type = document.getElementById('type-filter').value;
+    const dateFrom = document.getElementById('activity-date-from').value;
+    const dateTo = document.getElementById('activity-date-to').value;
+
+    if (search) {
+      params.set('search', search);
+    }
+    if (type && type !== 'all') {
+      params.set('type', type);
+    }
+    if (dateFrom) {
+      params.set('date_from', dateFrom);
+    }
+    if (dateTo) {
+      params.set('date_to', dateTo);
+    }
+
+    const response = await fetch(`${BASE_URL}/admin/activity-log.php${params.toString() ? `?${params.toString()}` : ''}`, { credentials: 'same-origin' });
+    const data = await response.json();
+    if (data.status !== 'success') {
+      if (handleUnauthorized(data.message)) return;
+      throw new Error(data.message || 'Unable to load activity log.');
+    }
+    activities = data.activities || [];
+    currentActivityPage = 1;
+    renderLog();
+  } catch (error) {
+    console.error(error);
+    document.getElementById('log-list').innerHTML = '';
+    document.getElementById('log-empty').style.display = '';
+    document.getElementById('log-empty').textContent = 'Unable to load activity log right now.';
+  } finally {
+    isLoadingActivities = false;
+
+    if (pendingReload) {
+      pendingReload = false;
+      loadActivities();
+    }
+  }
+}
+
+function startAutoRefresh() {
+  if (refreshTimer !== null) {
+    return;
+  }
+
+  refreshTimer = window.setInterval(() => {
+    if (document.hidden) {
+      return;
+    }
+
+    loadActivities();
+  }, 5000);
+}
+
+function stopAutoRefresh() {
+  if (refreshTimer === null) {
+    return;
+  }
+
+  window.clearInterval(refreshTimer);
+  refreshTimer = null;
+}
+
+document.getElementById('search-input').addEventListener('input', loadActivities);
+document.getElementById('type-filter').addEventListener('change', loadActivities);
+document.getElementById('activity-apply-dates').addEventListener('click', () => loadActivities());
+document.getElementById('activity-clear-dates').addEventListener('click', () => {
+  document.getElementById('activity-date-from').value = '';
+  document.getElementById('activity-date-to').value = '';
+  loadActivities();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopAutoRefresh();
+    return;
+  }
+
+  loadActivities();
+  startAutoRefresh();
+});
+
+window.addEventListener('beforeunload', stopAutoRefresh);
+
+loadActivities();
+startAutoRefresh();
+</script>
+</body>
+</html>

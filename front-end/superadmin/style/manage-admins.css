@@ -1,0 +1,31 @@
+/* Match the simpler, less cramped table layout for the superadmin admin list */
+.table-wrap {
+  overflow: hidden;
+}
+
+.table-wrap table {
+  table-layout: auto;
+  width: 100%;
+}
+
+.table-wrap table th,
+.table-wrap table td {
+  padding: 16px 24px;
+  font-size: 14px;
+  vertical-align: middle;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.table-wrap .btn {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.table-wrap .btn-disabled-action {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}

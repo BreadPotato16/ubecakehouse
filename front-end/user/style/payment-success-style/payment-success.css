@@ -1,0 +1,369 @@
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --purple: #5B21B6;
+    --purple-light: #7C3AED;
+    --purple-bg: #EDE9FE;
+    --bg: #F5F5F5;
+    --card-bg: #FFFFFF;
+    --text: #1A1A1A;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --green: #16A34A;
+    --green-bg: #DCFCE7;
+    --radius: 16px;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* ── Nav ── */
+nav {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-logo {
+    width: 34px;
+    height: 34px;
+    background: var(--purple);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+nav span {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+/* ── Center layout ── */
+.page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    min-height: calc(100vh - 62px);
+}
+
+/* ── Card ── */
+.card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 48px 44px 44px;
+    max-width: 620px;
+    width: 100%;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: fadeUp 0.4s ease both;
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Check icon ── */
+.check-wrap {
+    width: 72px;
+    height: 72px;
+    background: var(--green-bg);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.check-wrap svg {
+    width: 36px;
+    height: 36px;
+}
+
+h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+/* ── Order details box ── */
+.receipt-card {
+    background: #fff;
+    border: 1px solid rgba(26, 26, 26, 0.08);
+    border-radius: 10px;
+    padding: 24px 22px 20px;
+    text-align: left;
+    margin-bottom: 30px;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    position: relative;
+    overflow: hidden;
+    font-family: "Courier New", Courier, monospace;
+}
+
+.receipt-card::before,
+.receipt-card::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 10px;
+    background: radial-gradient(circle at 10px 10px, transparent 9px, #f3f4f6 9.2px);
+    background-size: 20px 10px;
+}
+
+.receipt-card::before {
+    top: 0;
+}
+
+.receipt-card::after {
+    bottom: 0;
+    transform: rotate(180deg);
+}
+
+.receipt-header {
+    text-align: center;
+    padding-top: 8px;
+    margin-bottom: 16px;
+}
+
+.receipt-shop {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.receipt-kind {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    margin-top: 6px;
+}
+
+.receipt-divider {
+    border-top: 1px dashed rgba(26, 26, 26, 0.3);
+    margin: 12px 0;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    padding: 5px 0;
+}
+
+.detail-label {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 12px;
+}
+
+.detail-value {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.detail-row-total {
+    padding-top: 2px;
+}
+
+.receipt-thanks,
+.receipt-note,
+.receipt-location {
+    text-align: center;
+}
+
+.receipt-thanks {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.receipt-note {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
+
+.receipt-location {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    margin-top: 8px;
+}
+
+
+
+/* ── Buttons ── */
+.btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-primary {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 24px;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    text-decoration: none;
+}
+
+.btn-primary:hover {
+    background: var(--purple-light);
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: #fff;
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 24px;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    border-color: #aaa;
+    background: #fafafa;
+    transform: translateY(-1px);
+}
+
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
+.btn-download-receipt {
+    background: rgba(91, 33, 182, 0.12);
+    color: var(--purple);
+    border-color: rgba(91, 33, 182, 0.26);
+    box-shadow: 0 10px 18px rgba(91, 33, 182, 0.12);
+}
+
+.btn-download-receipt:hover {
+    background: rgba(91, 33, 182, 0.18);
+    border-color: rgba(91, 33, 182, 0.34);
+}
+
+@media (max-width: 640px) {
+    .receipt-card {
+        padding: 24px 18px 20px;
+    }
+
+    .detail-row {
+        gap: 8px;
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media print {
+    body {
+        background: #fff;
+        color: #000;
+    }
+
+    nav,
+    .btn-row {
+        display: none !important;
+    }
+
+    .page {
+        min-height: auto;
+        padding: 0;
+    }
+
+    .card {
+        box-shadow: none;
+        padding: 0;
+        max-width: none;
+    }
+
+    .receipt-card,
+    .receipt-card * {
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+
+    .receipt-card {
+        border: 1px solid #000;
+        max-width: none;
+        margin: 0;
+    }
+
+    .receipt-divider {
+        border-top-color: #000;
+    }
+}

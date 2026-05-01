@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile – UbeCakeHouse</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../style/profile-style/profile.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    .avatar-wrapper {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    /* The avatar circle (reuses existing .avatar styles + overrides) */
+    .avatar-wrapper .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      background: #6f2da8;
+      color: #fff;
+      overflow: hidden;
+      user-select: none;
+      margin: 0 auto;
+    }
+
+    /* Photo displayed inside the circle */
+    .avatar-wrapper .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Default silhouette SVG fills the circle */
+    .avatar-silhouette {
+      width: 58%;
+      height: 58%;
+      fill: rgba(255,255,255,0.55);
+      flex-shrink: 0;
+    }
+
+    .profile-photo-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .profile-photo-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a href="dashboard.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+    <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <div class="nav-right" id="nav-menu">
+      <a href="buildcake.html" class="nav-order-btn">Reserve Now</a>
+      <a href="profile.html" class="nav-user">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="nav-display-name">Juan</span>
+      </a>
+    </div>
+  </nav>
+  <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation"></button>
+
+  <!-- MAIN -->
+  <main>
+
+    <a href="dashboard.html" class="btn-back">&#8592; Back</a>
+
+    <!-- PROFILE HEADER -->
+    <div class="profile-header">
+
+      <div class="avatar-wrapper">
+        <div class="avatar" id="profile-avatar">
+          <!-- content injected by JS: either uploaded photo or default silhouette -->
+        </div>
+        <input type="file" id="profile-photo-input" class="profile-photo-input" accept="image/jpeg,image/png,image/gif,image/webp" />
+        <div class="profile-photo-actions">
+          <button type="button" class="btn-edit" id="change-photo-btn">Change Photo</button>
+          <button type="button" class="btn-edit" id="remove-photo-btn" style="display:none;">Use Default</button>
+        </div>
+      </div>
+
+      <div class="profile-name"  id="profile-name">Juan Dela Cruz</div>
+      <div class="profile-email" id="profile-email">juan.delacruz@email.com</div>
+    </div>
+
+    <!-- ACCOUNT INFORMATION -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Account Information</span>
+        <button class="btn-edit" id="open-edit-btn">Edit</button>
+      </div>
+      <div class="card-divider"></div>
+
+      <div class="info-row">
+        <div class="info-label">Full Name</div>
+        <div class="info-value" id="display-name">Juan Dela Cruz</div>
+      </div>
+      <div class="card-divider"></div>
+
+      <div class="info-row">
+        <div class="info-label">Email</div>
+        <div class="info-value">
+          <span id="display-email">juan.delacruz@email.com</span>
+          <span class="badge-verified">Verified</span>
+        </div>
+      </div>
+      <div class="card-divider"></div>
+
+      <div class="info-row">
+        <div class="info-label">Contact Number</div>
+        <div class="info-value" id="display-contact">Not added</div>
+      </div>
+      <div class="card-divider"></div>
+
+      <div class="info-row">
+        <div class="info-label">Gender</div>
+        <div class="info-value" id="display-gender">Prefer not to say</div>
+      </div>
+      <div class="card-divider"></div>
+
+      <div class="info-row">
+        <div class="info-label">Member Since</div>
+        <div class="info-value" id="member-since">Loading...</div>
+      </div>
+    </div>
+
+    <!-- SECURITY -->
+    <div class="card">
+      <div class="security-title">Security</div>
+      <div class="card-divider"></div>
+
+      <button class="security-row" id="open-pw-btn">
+        Change Password
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="card-divider"></div>
+
+      <a href="javascript:void(0)" class="security-row danger" onclick="logout()">
+        Log Out
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+
+  </main>
+
+
+  <!-- --------------------------------------
+       EDIT PROFILE MODAL
+  -------------------------------------- -->
+  <div class="modal-overlay" id="edit-overlay" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal">
+
+      <div class="modal-header">
+        <span class="modal-title" id="edit-modal-title">Edit Profile</span>
+        <button class="modal-close" id="edit-close-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="field">
+          <label for="edit-firstname">First Name</label>
+          <input type="text" id="edit-firstname" value="Juan" autocomplete="given-name"/>
+        </div>
+        <div class="field">
+          <label for="edit-lastname">Last Name</label>
+          <input type="text" id="edit-lastname" value="Dela Cruz" autocomplete="family-name"/>
+        </div>
+        <div class="field">
+          <label for="edit-email">Email Address</label>
+          <input type="email" id="edit-email" value="juan.delacruz@email.com" autocomplete="email"/>
+          <span class="field-note">Changing your email will require re-verification.</span>
+        </div>
+        <div class="field">
+          <label for="edit-contact">Contact Number</label>
+          <input type="tel" id="edit-contact" placeholder="09123456789" autocomplete="tel"/>
+        </div>
+        <div class="field">
+          <label for="edit-gender">Gender</label>
+          <select id="edit-gender">
+            <option value="prefer_not_to_say">Prefer not to say</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" id="edit-cancel-btn">Cancel</button>
+        <button class="btn-save"   id="edit-save-btn">Save Changes</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- --------------------------------------
+       CHANGE PASSWORD MODAL
+  -------------------------------------- -->
+  <div class="modal-overlay" id="pw-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-modal-title">
+    <div class="modal">
+
+      <div class="modal-header">
+        <span class="modal-title" id="pw-modal-title">Change Password</span>
+        <button class="modal-close" id="pw-close-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Current password -->
+        <div class="field">
+          <label for="pw-current">Current Password</label>
+          <div class="input-wrap">
+            <input type="password" id="pw-current" autocomplete="current-password"/>
+            <button class="toggle-pw" type="button" data-target="pw-current" aria-label="Toggle visibility">
+              <svg viewBox="0 0 24 24" class="icon-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" class="icon-eye-off" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <span class="field-error" id="err-current">Please enter your current password.</span>
+        </div>
+
+        <!-- New password -->
+        <div class="field">
+          <label for="pw-new">New Password</label>
+          <div class="input-wrap">
+            <input type="password" id="pw-new" autocomplete="new-password"/>
+            <button class="toggle-pw" type="button" data-target="pw-new" aria-label="Toggle visibility">
+              <svg viewBox="0 0 24 24" class="icon-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" class="icon-eye-off" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <!-- Strength meter -->
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="strength-label" id="strength-label"></div>
+          <span class="field-error" id="err-new">Password must be at least 8 characters.</span>
+        </div>
+
+        <!-- Confirm password -->
+        <div class="field">
+          <label for="pw-confirm">Confirm New Password</label>
+          <div class="input-wrap">
+            <input type="password" id="pw-confirm" autocomplete="new-password"/>
+            <button class="toggle-pw" type="button" data-target="pw-confirm" aria-label="Toggle visibility">
+              <svg viewBox="0 0 24 24" class="icon-eye"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg viewBox="0 0 24 24" class="icon-eye-off" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <span class="field-error" id="err-confirm">Passwords do not match.</span>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" id="pw-cancel-btn">Cancel</button>
+        <button class="btn-save"   id="pw-save-btn">Update Password</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const showModalAlert = (icon, title, text) => Swal.fire({ icon, title, text, confirmButtonColor: '#6f2da8' });
+
+    function getCustomerId() {
+      const storedCustomerId = localStorage.getItem('customer_id');
+      if (storedCustomerId) {
+        return storedCustomerId;
+      }
+      return null;
+    }
+
+    const customerId = getCustomerId();
+    const navMenuToggle = document.getElementById('nav-menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navOverlay = document.getElementById('nav-overlay');
+    let currentFirstName = localStorage.getItem('first_name') || '';
+    let currentLastName  = localStorage.getItem('last_name')  || '';
+    let currentEmail     = localStorage.getItem('email')      || '';
+    let currentContact   = localStorage.getItem('contact_number') || '';
+    let currentGender    = localStorage.getItem('gender')     || 'prefer_not_to_say';
+    let currentCreatedAt = '';
+    let currentProfileImagePath = '';
+    let currentProfileImageUrl = '';
+
+    if (!customerId) {
+      showModalAlert('warning', 'Login Required', 'Please log in first');
+      window.location.href = 'log-in.html';
+    }
+
+    function logout() {
+      closeNavMenu();
+      localStorage.removeItem('customer_id');
+      localStorage.removeItem('first_name');
+      localStorage.removeItem('last_name');
+      localStorage.removeItem('email');
+      localStorage.removeItem('contact_number');
+      localStorage.removeItem('pending_order');
+      localStorage.removeItem('last_order_id');
+      localStorage.removeItem('profile_image_url');
+      if (localStorage.getItem('userRole') === 'customer') {
+        localStorage.removeItem('isAuthenticated');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('displayName');
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('accountId');
+      }
+      window.location.href = 'landing.html';
+    }
+
+    /* -----------------------------------------
+       AVATAR RENDERING
+    ----------------------------------------- */
+    const avatarEl = document.getElementById('profile-avatar');
+    const profilePhotoInput = document.getElementById('profile-photo-input');
+    const changePhotoBtn = document.getElementById('change-photo-btn');
+    const removePhotoBtn = document.getElementById('remove-photo-btn');
+
+    function defaultProfileImageUrl() {
+      return `${window.location.origin}${APP_BASE}/front-end/developer-profile/default-profile%20pic.jpg`;
+    }
+
+    function escapeAttribute(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Fallback if the default silhouette image cannot be loaded.
+    const SILHOUETTE_SVG = `
+      <svg class="avatar-silhouette" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+      </svg>`;
+
+    function renderAvatar() {
+      const imageUrl = currentProfileImageUrl || defaultProfileImageUrl();
+      const fullName = [currentFirstName, currentLastName].filter(Boolean).join(' ') || 'Customer profile';
+      const image = document.createElement('img');
+      image.src = imageUrl;
+      image.alt = `${fullName} profile photo`;
+      image.onerror = () => {
+        image.onerror = null;
+        avatarEl.innerHTML = SILHOUETTE_SVG;
+      };
+
+      avatarEl.innerHTML = '';
+      avatarEl.appendChild(image);
+
+      const hasCustomProfileImage = !!String(currentProfileImagePath || '').trim();
+      removePhotoBtn.style.display = hasCustomProfileImage ? 'inline-flex' : 'none';
+    }
+
+    /* -----------------------------------------
+       FULL PROFILE RENDER
+    ----------------------------------------- */
+    const profileName  = document.getElementById('profile-name');
+    const profileEmail = document.getElementById('profile-email');
+    const displayName  = document.getElementById('display-name');
+    const displayEmail = document.getElementById('display-email');
+    const displayContact = document.getElementById('display-contact');
+    const displayGender = document.getElementById('display-gender');
+    const memberSince = document.getElementById('member-since');
+    const navDisplayName  = document.getElementById('nav-display-name');
+
+    function formatGender(gender) {
+      if (gender === 'male') return 'Male';
+      if (gender === 'female') return 'Female';
+      return 'Prefer not to say';
+    }
+
+    function formatMemberSince(value) {
+      if (!value) return 'Loading...';
+
+      const dateParts = String(value).match(/^(\d{4})-(\d{1,2})-/);
+      if (dateParts) {
+        const year = dateParts[1];
+        const monthIndex = Number(dateParts[2]) - 1;
+        const monthNames = [
+          'January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        if (monthNames[monthIndex]) {
+          return `${monthNames[monthIndex]} ${year}`;
+        }
+      }
+
+      const date = new Date(String(value).replace(' ', 'T'));
+      if (Number.isNaN(date.getTime())) return 'Not available';
+
+      return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+    }
+
+    function isValidPhilippineMobileNumber(value) {
+      const normalized = String(value || '').replace(/[\s-]+/g, '');
+      return normalized === '' || /^(09\d{9}|\+639\d{9})$/.test(normalized);
+    }
+
+    function renderProfile() {
+      const fullName = [currentFirstName, currentLastName].filter(Boolean).join(' ');
+      navDisplayName.textContent   = currentFirstName;
+      profileName.textContent   = fullName;
+      profileEmail.textContent  = currentEmail;
+      displayName.textContent   = fullName;
+      displayEmail.textContent  = currentEmail;
+      displayContact.textContent = currentContact || 'Not added';
+      displayGender.textContent = formatGender(currentGender);
+      memberSince.textContent = formatMemberSince(currentCreatedAt);
+      renderAvatar();
+    }
+
+    renderProfile();
+
+    function setNavOpen(isOpen) {
+      document.body.classList.toggle('nav-open', isOpen);
+      navMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      setNavOpen(false);
+    }
+
+    navMenuToggle.addEventListener('click', () => {
+      setNavOpen(!document.body.classList.contains('nav-open'));
+    });
+
+    navOverlay.addEventListener('click', closeNavMenu);
+    navMenu.querySelectorAll('a, button').forEach(item => item.addEventListener('click', closeNavMenu));
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeNavMenu();
+      }
+    });
+
+    /* -----------------------------------------
+       EDIT PROFILE MODAL
+    ----------------------------------------- */
+    const editOverlay  = document.getElementById('edit-overlay');
+    const openEditBtn  = document.getElementById('open-edit-btn');
+    const editCloseBtn = document.getElementById('edit-close-btn');
+    const editCancelBtn= document.getElementById('edit-cancel-btn');
+    const editSaveBtn  = document.getElementById('edit-save-btn');
+
+    const inputFirst = document.getElementById('edit-firstname');
+    const inputLast  = document.getElementById('edit-lastname');
+    const inputEmail = document.getElementById('edit-email');
+    const inputContact = document.getElementById('edit-contact');
+    const inputGender = document.getElementById('edit-gender');
+
+    function openEditModal() {
+      inputFirst.value = currentFirstName;
+      inputLast.value  = currentLastName;
+      inputEmail.value = currentEmail;
+      inputContact.value = currentContact;
+      inputGender.value = currentGender || 'prefer_not_to_say';
+      editOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => inputFirst.focus(), 200);
+    }
+
+    function closeEditModal() {
+      editOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+      editSaveBtn.textContent = 'Save Changes';
+      editSaveBtn.disabled = false;
+      editSaveBtn.classList.remove('saved');
+    }
+
+    async function saveProfile() {
+      const first    = inputFirst.value.trim();
+      const last     = inputLast.value.trim();
+      const emailVal = inputEmail.value.trim().toLowerCase();
+      const contactVal = inputContact.value.trim();
+      const genderVal = inputGender.value;
+
+      if (!first) { inputFirst.focus(); inputFirst.style.borderColor = '#dc2626'; return; }
+      if (!last)  { inputLast.focus();  inputLast.style.borderColor  = '#dc2626'; return; }
+      if (!emailVal) { inputEmail.focus(); inputEmail.style.borderColor = '#dc2626'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        inputEmail.focus();
+        inputEmail.style.borderColor = '#dc2626';
+        await showModalAlert('warning', 'Invalid Email', 'Please enter a valid email address.');
+        return;
+      }
+      if (!isValidPhilippineMobileNumber(contactVal)) {
+        inputContact.focus();
+        inputContact.style.borderColor = '#dc2626';
+        await showModalAlert('warning', 'Invalid Contact Number', 'Enter a valid Philippine mobile number, e.g. 09123456789.');
+        return;
+      }
+
+      inputFirst.style.borderColor = '';
+      inputLast.style.borderColor  = '';
+      inputEmail.style.borderColor = '';
+      editSaveBtn.disabled = true;
+
+      Swal.fire({
+        title: 'Saving profile…',
+        text: 'Please wait a moment.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const formData = new FormData();
+        formData.append('customer_id', customerId);
+        formData.append('first_name', first);
+        formData.append('last_name', last);
+        formData.append('email', emailVal);
+        formData.append('contact_number', contactVal);
+        formData.append('gender', genderVal);
+
+        const response = await fetch(`${BASE_URL}/customers/edit_profile.php`, { method: 'POST', body: formData });
+        const data = await response.json();
+        Swal.close();
+
+        if (data.status !== 'success') {
+          await showModalAlert('error', 'Save Failed', data.message || 'Failed to save profile');
+          editSaveBtn.disabled = false;
+          return;
+        }
+
+        currentFirstName = first;
+        currentLastName  = last;
+        currentContact   = data.contact_number || contactVal;
+        currentGender    = genderVal;
+        localStorage.setItem('first_name', currentFirstName);
+        localStorage.setItem('last_name',  currentLastName);
+        localStorage.setItem('contact_number', currentContact);
+        localStorage.setItem('gender', currentGender);
+
+        if (!data.email_changed) {
+          currentEmail = emailVal;
+          localStorage.setItem('email', currentEmail);
+        }
+
+        currentProfileImagePath = data.profile_image_path || currentProfileImagePath;
+        currentProfileImageUrl = data.profile_image_url || currentProfileImageUrl;
+        if (currentProfileImageUrl) {
+          localStorage.setItem('profile_image_url', currentProfileImageUrl);
+        }
+
+        renderProfile();
+
+        editSaveBtn.textContent = 'Saved!';
+        editSaveBtn.classList.add('saved');
+        setTimeout(closeEditModal, 900);
+
+        if (data.email_changed) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Verify Your New Email',
+            text: 'A verification link has been sent to your new email. Your old email stays active until you verify.',
+            confirmButtonColor: '#6f2da8'
+          });
+        }
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        await showModalAlert('error', 'Save Failed', 'Error saving profile');
+        editSaveBtn.disabled = false;
+      }
+    }
+
+    openEditBtn.addEventListener('click', openEditModal);
+    editCloseBtn.addEventListener('click', closeEditModal);
+    editCancelBtn.addEventListener('click', closeEditModal);
+    editSaveBtn.addEventListener('click', saveProfile);
+    editOverlay.addEventListener('click', e => { if (e.target === editOverlay) closeEditModal(); });
+    [inputFirst, inputLast, inputEmail, inputContact].forEach(inp => inp.addEventListener('focus', () => inp.style.borderColor = ''));
+
+    async function loadProfile() {
+      try {
+        const response = await fetch(`${BASE_URL}/customers/profile.php?customer_id=${encodeURIComponent(customerId)}`);
+        const data = await response.json();
+        if (data.status !== 'success' || !data.profile) {
+          return;
+        }
+
+        currentFirstName = data.profile.first_name || currentFirstName;
+        currentLastName = data.profile.last_name || currentLastName;
+        currentEmail = data.profile.email || currentEmail;
+        currentContact = data.profile.contact_number || '';
+        currentGender = data.profile.gender || currentGender;
+        currentCreatedAt = data.profile.created_at || currentCreatedAt;
+        currentProfileImagePath = data.profile.profile_image_path || '';
+        currentProfileImageUrl = data.profile.profile_image_url || defaultProfileImageUrl();
+        localStorage.setItem('first_name', currentFirstName);
+        localStorage.setItem('last_name', currentLastName);
+        localStorage.setItem('email', currentEmail);
+        localStorage.setItem('contact_number', currentContact);
+        localStorage.setItem('gender', currentGender);
+        localStorage.setItem('profile_image_url', currentProfileImageUrl);
+        renderProfile();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    function resetSelectedProfileImage() {
+      profilePhotoInput.value = '';
+    }
+
+    async function submitProfilePhoto({ profileImageFile = null, removeProfileImage = false }) {
+      const formData = new FormData();
+      formData.append('customer_id', customerId);
+      formData.append('first_name', currentFirstName);
+      formData.append('last_name', currentLastName);
+      formData.append('email', currentEmail);
+      formData.append('contact_number', currentContact);
+      formData.append('gender', currentGender || 'prefer_not_to_say');
+
+      if (profileImageFile) {
+        formData.append('profile_image', profileImageFile);
+      }
+
+      if (removeProfileImage) {
+        formData.append('remove_profile_image', '1');
+      }
+
+      const response = await fetch(`${BASE_URL}/customers/edit_profile.php`, { method: 'POST', body: formData });
+      return response.json();
+    }
+
+    changePhotoBtn.addEventListener('click', () => profilePhotoInput.click());
+
+    profilePhotoInput.addEventListener('change', event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showModalAlert('error', 'Invalid File', 'Please select a valid image file.');
+        resetSelectedProfileImage();
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        showModalAlert('error', 'File Too Large', 'Please choose an image smaller than 5 MB.');
+        resetSelectedProfileImage();
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async loadEvent => {
+        avatarEl.innerHTML = `<img src="${escapeAttribute(loadEvent.target.result)}" alt="Profile photo preview" />`;
+
+        try {
+          Swal.fire({
+            title: 'Uploading photo...',
+            text: 'Please wait while we update your profile photo.',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => Swal.showLoading()
+          });
+
+          const data = await submitProfilePhoto({ profileImageFile: file });
+          Swal.close();
+
+          if (data.status !== 'success') {
+            await showModalAlert('error', 'Upload Failed', data.message || 'Unable to update profile photo.');
+            resetSelectedProfileImage();
+            await loadProfile();
+            return;
+          }
+
+          currentProfileImagePath = data.profile_image_path || '';
+          currentProfileImageUrl = data.profile_image_url || defaultProfileImageUrl();
+          localStorage.setItem('profile_image_url', currentProfileImageUrl);
+          resetSelectedProfileImage();
+          renderAvatar();
+          await showModalAlert('success', 'Photo Updated', 'Profile photo updated successfully.');
+        } catch (error) {
+          console.error(error);
+          Swal.close();
+          resetSelectedProfileImage();
+          await loadProfile();
+          await showModalAlert('error', 'Upload Failed', 'Unable to update profile photo right now.');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener('click', async () => {
+      if (!currentProfileImagePath) return;
+
+      const confirmation = await Swal.fire({
+        icon: 'question',
+        title: 'Use default profile photo?',
+        text: 'Your custom profile photo will be removed.',
+        showCancelButton: true,
+        confirmButtonColor: '#6f2da8',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Use Default'
+      });
+
+      if (!confirmation.isConfirmed) return;
+
+      try {
+        Swal.fire({
+          title: 'Updating photo...',
+          text: 'Please wait while we reset your profile photo.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        const data = await submitProfilePhoto({ removeProfileImage: true });
+        Swal.close();
+
+        if (data.status !== 'success') {
+          await showModalAlert('error', 'Update Failed', data.message || 'Unable to reset profile photo.');
+          return;
+        }
+
+        currentProfileImagePath = '';
+        currentProfileImageUrl = data.profile_image_url || defaultProfileImageUrl();
+        localStorage.setItem('profile_image_url', currentProfileImageUrl);
+        renderAvatar();
+        await showModalAlert('success', 'Photo Updated', 'Default profile photo restored.');
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        await showModalAlert('error', 'Update Failed', 'Unable to reset profile photo right now.');
+      }
+    });
+
+    /* -----------------------------------------
+       CHANGE PASSWORD MODAL
+    ----------------------------------------- */
+    const pwOverlay   = document.getElementById('pw-overlay');
+    const openPwBtn   = document.getElementById('open-pw-btn');
+    const pwCloseBtn  = document.getElementById('pw-close-btn');
+    const pwCancelBtn = document.getElementById('pw-cancel-btn');
+    const pwSaveBtn   = document.getElementById('pw-save-btn');
+
+    const pwCurrent = document.getElementById('pw-current');
+    const pwNew     = document.getElementById('pw-new');
+    const pwConfirm = document.getElementById('pw-confirm');
+
+    const errCurrent = document.getElementById('err-current');
+    const errNew     = document.getElementById('err-new');
+    const errConfirm = document.getElementById('err-confirm');
+
+    const strengthFill  = document.getElementById('strength-fill');
+    const strengthLabel = document.getElementById('strength-label');
+
+    function openPwModal() {
+      pwCurrent.value = '';
+      pwNew.value     = '';
+      pwConfirm.value = '';
+      resetPwErrors();
+      resetStrength();
+      pwOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => pwCurrent.focus(), 200);
+    }
+
+    function closePwModal() {
+      pwOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+      pwSaveBtn.textContent = 'Update Password';
+      pwSaveBtn.disabled = false;
+      pwSaveBtn.classList.remove('saved');
+    }
+
+    function resetPwErrors() {
+      [pwCurrent, pwNew, pwConfirm].forEach(i => i.style.borderColor = '');
+      [errCurrent, errNew, errConfirm].forEach(e => e.classList.remove('show'));
+    }
+
+    function resetStrength() {
+      strengthFill.style.width      = '0';
+      strengthFill.style.background = '';
+      strengthLabel.textContent     = '';
+    }
+
+    function getStrength(pw) {
+      let score = 0;
+      if (pw.length >= 8)            score++;
+      if (pw.length >= 12)           score++;
+      if (/[A-Z]/.test(pw))          score++;
+      if (/[0-9]/.test(pw))          score++;
+      if (/[^A-Za-z0-9]/.test(pw))   score++;
+      return score;
+    }
+
+    pwNew.addEventListener('input', () => {
+      const val = pwNew.value;
+      if (!val) { resetStrength(); return; }
+      const score  = getStrength(val);
+      const levels = [
+        { w: '20%',  bg: '#EF4444', label: 'Very weak'   },
+        { w: '40%',  bg: '#F97316', label: 'Weak'        },
+        { w: '60%',  bg: '#EAB308', label: 'Fair'        },
+        { w: '80%',  bg: '#22C55E', label: 'Strong'      },
+        { w: '100%', bg: '#16A34A', label: 'Very strong' }
+      ];
+      const lvl = levels[Math.min(score - 1, 4)] || levels[0];
+      strengthFill.style.width      = lvl.w;
+      strengthFill.style.background = lvl.bg;
+      strengthLabel.textContent     = lvl.label;
+      strengthLabel.style.color     = lvl.bg;
+    });
+
+    function validatePw() {
+      resetPwErrors();
+      let valid = true;
+      if (!pwCurrent.value.trim())                              { pwCurrent.style.borderColor = '#dc2626'; errCurrent.classList.add('show'); valid = false; }
+      if (pwNew.value.length < 8)                               { pwNew.style.borderColor     = '#dc2626'; errNew.classList.add('show');     valid = false; }
+      if (pwNew.value !== pwConfirm.value || !pwConfirm.value)  { pwConfirm.style.borderColor = '#dc2626'; errConfirm.classList.add('show'); valid = false; }
+      return valid;
+    }
+
+    function savePassword() {
+      if (!validatePw()) return;
+      pwSaveBtn.textContent = 'Updating…';
+      pwSaveBtn.disabled    = true;
+
+      const formData = new FormData();
+      formData.append('customer_id',      customerId);
+      formData.append('current_password', pwCurrent.value);
+      formData.append('new_password',     pwNew.value);
+
+      fetch(`${BASE_URL}/customers/change_password.php`, { method: 'POST', body: formData })
+        .then(r => r.json())
+        .then(data => {
+          if (data.status === 'success') {
+            pwSaveBtn.textContent = 'Updated!';
+            pwSaveBtn.classList.add('saved');
+            setTimeout(closePwModal, 900);
+          } else {
+            if (data.message === 'Current password is incorrect.') {
+              pwCurrent.style.borderColor = '#dc2626';
+              errCurrent.textContent      = 'Current password is incorrect.';
+              errCurrent.classList.add('show');
+            } else {
+              showModalAlert('error', 'Password Update Failed', data.message || 'Failed to change password');
+            }
+            pwSaveBtn.textContent = 'Update Password';
+            pwSaveBtn.disabled    = false;
+          }
+        })
+        .catch(error => {
+          console.error(error);
+          showModalAlert('error', 'Password Update Failed', 'Error changing password');
+          pwSaveBtn.textContent = 'Update Password';
+          pwSaveBtn.disabled    = false;
+        });
+    }
+
+    openPwBtn.addEventListener('click', openPwModal);
+    pwCloseBtn.addEventListener('click', closePwModal);
+    pwCancelBtn.addEventListener('click', closePwModal);
+    pwSaveBtn.addEventListener('click', savePassword);
+    pwOverlay.addEventListener('click', e => { if (e.target === pwOverlay) closePwModal(); });
+
+    [pwCurrent, pwNew, pwConfirm].forEach(inp => inp.addEventListener('focus', () => inp.style.borderColor = ''));
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (editOverlay.classList.contains('open')) closeEditModal();
+      if (pwOverlay.classList.contains('open'))   closePwModal();
+    });
+
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.target);
+        const eyeOn = btn.querySelector('.icon-eye');
+        const eyeOff = btn.querySelector('.icon-eye-off');
+        const isHidden = inp.type === 'password';
+
+        inp.type = isHidden ? 'text' : 'password';
+
+        if (eyeOn && eyeOff) {
+          eyeOn.style.display = isHidden ? 'none' : '';
+          eyeOff.style.display = isHidden ? '' : 'none';
+        }
+      });
+    });
+
+    loadProfile();
+  </script>
+
+</body>
+</html>

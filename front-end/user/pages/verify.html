@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Verification</title>
+
+  <!-- Inter Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style/verify-style/verify.css">
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+  <nav>
+    <a href="landing.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+  </nav>
+
+  <div class="container">
+    <div id="resend-status" class="status-msg"></div>
+
+    <!-- CHECK STATE -->
+    <div class="card" id="check">
+      <div class="icon-circle purple" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M4 6.5h16v11H4z"></path>
+          <path d="m4 7 8 6 8-6"></path>
+        </svg>
+      </div>
+      <h1>Check Your Email</h1>
+      <p>We've sent a verification link to your email. Please check it.</p>
+
+      <div class="box">
+        Didn't receive? Check spam or
+        <button type="button" class="link-button resend-action">resend email</button>
+        <span id="resend-timer" class="resend-timer"></span>
+      </div>
+
+      <a href="landing.html" class="btn">Back to Home</a>
+    </div>
+
+    <!-- VERIFIED STATE -->
+    <div class="card" id="verified" style="display:none;">
+      <div class="icon-circle green" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m5 12.5 4.2 4.2L19 7"></path>
+        </svg>
+      </div>
+      <h1>Email Verified!</h1>
+      <p>Your email has been verified. You can now log in.</p>
+      <a href="log-in.html?verified=true" class="btn">Continue to Login</a>
+    </div>
+
+    <!-- EXPIRED STATE -->
+    <div class="card" id="expired" style="display:none;">
+      <div class="icon-circle red" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m7 7 10 10"></path>
+          <path d="m17 7-10 10"></path>
+        </svg>
+      </div>
+      <h1>Link Expired</h1>
+      <p>This verification link is invalid or expired.</p>
+      <button class="btn resend-action">Resend Verification Email</button>
+      <a href="landing.html" class="btn btn-outline">Back to Home</a>
+    </div>
+
+    <!-- PROCESSING STATE -->
+    <div class="card" id="processing" style="display:none;">
+      <div class="spinner"></div>
+      <h1>Verifying Your Email...</h1>
+      <p>Please wait while we verify your email address.</p>
+    </div>
+
+  </div>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const urlParams = new URLSearchParams(window.location.search);
+
+    function showState(state) {
+      ['check', 'verified', 'expired', 'processing'].forEach(s => {
+        document.getElementById(s).style.display = s === state ? 'block' : 'none';
+      });
+    }
+
+    async function verifyToken() {
+      const token = urlParams.get('token');
+
+      if (!token) {
+        showState('check');
+        return;
+      }
+
+      showState('processing');
+
+      // SweetAlert loading
+      Swal.fire({
+        title: 'Verifying your email...',
+        text: 'Please wait a moment.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const response = await fetch(`${BASE_URL}/auth/verify-email.php?token=${encodeURIComponent(token)}`);
+        const data = await response.json();
+
+        Swal.close();
+
+        if (data.status === 'success') {
+          showState('verified');
+        } else {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Link Expired',
+            text: data.message || 'This verification link is invalid or has expired.',
+            confirmButtonColor: '#6f2da8',
+            confirmButtonText: 'OK'
+          });
+          showState('expired');
+        }
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        await Swal.fire({
+          icon: 'error',
+          title: 'Something went wrong',
+          text: 'Unable to verify your email. Please try again.',
+          confirmButtonColor: '#6f2da8'
+        });
+        showState('expired');
+      }
+    }
+
+    function formatCountdown(ms) {
+      const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const seconds = String(totalSeconds % 60).padStart(2, '0');
+      return `${minutes}:${seconds}`;
+    }
+
+    function getLastResendTime() {
+      return Number(localStorage.getItem('verify_resend_timestamp') || 0);
+    }
+
+    function setLastResendTime() {
+      localStorage.setItem('verify_resend_timestamp', Date.now().toString());
+    }
+
+    function updateResendState() {
+      const buttons = document.querySelectorAll('.resend-action');
+      const timerText = document.getElementById('resend-timer');
+      const emailValue = urlParams.get('email') || '';
+
+      if (!emailValue) {
+        buttons.forEach(btn => btn.disabled = true);
+        timerText.textContent = '';
+        return;
+      }
+
+      const elapsed = Date.now() - getLastResendTime();
+      const remaining = 1 * 60 * 1000 - elapsed;
+
+      if (remaining > 0) {
+        buttons.forEach(btn => btn.disabled = true);
+        timerText.textContent = `(${formatCountdown(remaining)} until resend available)`;
+      } else {
+        buttons.forEach(btn => btn.disabled = false);
+        timerText.textContent = '';
+      }
+    }
+
+    async function resendEmail() {
+      const emailValue = urlParams.get('email') || '';
+
+      if (!emailValue) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Email Missing',
+          text: 'Please return to registration and try again.',
+          confirmButtonColor: '#6f2da8'
+        });
+        return;
+      }
+
+      const elapsed = Date.now() - getLastResendTime();
+      if (elapsed < 1 * 60 * 1000) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Hold on!',
+          text: 'Please wait until the timer expires before resending.',
+          confirmButtonColor: '#6f2da8'
+        });
+        return;
+      }
+
+      // Show loading
+      Swal.fire({
+        title: 'Resending email...',
+        text: 'Please wait.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const formData = new FormData();
+        formData.append('email', emailValue.toLowerCase());
+
+        const response = await fetch(`${BASE_URL}/auth/resend-verification.php`, {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+          setLastResendTime();
+          updateResendState();
+          Swal.fire({
+            icon: 'success',
+            title: 'Email Sent!',
+            text: 'Verification email resent. Please check your inbox.',
+            confirmButtonColor: '#6f2da8',
+            timer: 2000,
+            showConfirmButton: false
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Failed to Resend',
+            text: data.message || 'Unable to resend verification email.',
+            confirmButtonColor: '#6f2da8'
+          });
+        }
+      } catch (error) {
+        console.error(error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops!',
+          text: 'Unable to resend verification email. Please try again later.',
+          confirmButtonColor: '#6f2da8'
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.resend-action').forEach(btn => btn.addEventListener('click', resendEmail));
+      updateResendState();
+      setInterval(updateResendState, 1000);
+      verifyToken();
+    });
+  </script>
+
+</body>
+
+</html>

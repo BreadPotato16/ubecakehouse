@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="refresh" content="0; url=../../user/pages/log-in.html" />
+  <title>Staff Login - UbeCakeHouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style/login-style/login.css" />
+</head>
+<body>
+  <script>
+    window.location.replace(`../../user/pages/log-in.html${window.location.search}`);
+  </script>
+
+  <div class="login-wrapper">
+    <div class="brand-header">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>
+          <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/>
+          <path d="M2 21h20"/>
+          <path d="M7 8v3"/>
+          <path d="M12 8v3"/>
+          <path d="M17 8v3"/>
+          <path d="M7 4h0.01"/>
+          <path d="M12 4h0.01"/>
+          <path d="M17 4h0.01"/>
+        </svg>
+      </div>
+      <h1>UbeCakeHouse Staff Portal</h1>
+      <p>Sign in to manage orders</p>
+    </div>
+
+    <div class="login-card">
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <input type="email" id="email" name="email"
+                   placeholder="you@cakehouse.com" autocomplete="email" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password"
+                   placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password visibility">
+              <svg id="iconEye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="iconEyeOff" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   style="display:none">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <p class="hint-text"><a href="forgot-password.html">Forgot password?</a> Use your verified staff email reset link.</p>
+        </div>
+
+        <button type="submit" class="btn-primary">Sign In</button>
+      </form>
+
+      <div class="card-footer">
+        Don't have an account? Contact your administrator.
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <p>&copy; 2026 All rights reserved</p>
+    </div>
+  </div>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const pwInput = document.getElementById('password');
+    const toggleBtn = document.getElementById('togglePw');
+    const iconEye = document.getElementById('iconEye');
+    const iconEyeOff = document.getElementById('iconEyeOff');
+    const loginForm = document.getElementById('loginForm');
+    const submitBtn = loginForm.querySelector('.btn-primary');
+
+    toggleBtn.addEventListener('click', () => {
+      const isPassword = pwInput.type === 'password';
+      pwInput.type = isPassword ? 'text' : 'password';
+      iconEye.style.display = isPassword ? 'none' : 'block';
+      iconEyeOff.style.display = isPassword ? 'block' : 'none';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value.trim();
+      const password = pwInput.value;
+
+      if (!email || !password) {
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing In...';
+
+      try {
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('password', password);
+
+        const response = await fetch(`${BASE_URL}/staff/login.php`, {
+          method: 'POST',
+          body: formData,
+          credentials: 'same-origin'
+        });
+
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign In';
+          return;
+        }
+
+        localStorage.setItem('staff_user_id', String(data.user.id));
+        localStorage.setItem('staff_first_name', data.user.first_name || '');
+        localStorage.setItem('staff_last_name', data.user.last_name || '');
+        window.location.href = 'dashboard.html';
+      } catch (error) {
+        console.error(error);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Menu - UbeCakeHouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style/manage-menu-style/manage-menu.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <span class="nav-title">Menu Management</span>
+      <button class="nav-menu-toggle" id="nav-menu-toggle" type="button" aria-label="Open navigation" aria-controls="nav-menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="nav-actions" id="nav-menu">
+        <span class="nav-user" id="nav-user-label">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Staff Member
+        </span>
+        <button class="btn btn-outline" onclick="window.location.href='profile.html'">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </button>
+        <button class="btn btn-outline" onclick="window.location.href='sales-report.html'">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/></svg>
+          Sales Report
+        </button>
+        <button class="btn btn-danger" id="logoutBtn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log Out
+        </button>
+      </div>
+    </div>
+  </nav>
+  <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation"></button>
+
+  <main class="main">
+    <button class="back-btn" onclick="window.location.href='dashboard.html'">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to Dashboard
+    </button>
+
+    <div class="page-heading">
+      <h2>Manage Menu Options</h2>
+      <p>Add, edit, or remove frosting types and finish styles</p>
+    </div>
+
+    <div class="menu-grid">
+      <div class="card">
+        <h3>Frosting Types</h3>
+
+        <div class="add-form" id="frostingAddForm">
+          <label for="newFrosting">Add New Frosting Type</label>
+          <div class="add-form-row">
+            <input type="text" id="newFrosting" placeholder="e.g., Ganache" />
+            <input type="number" id="newFrostingPrice" placeholder="Price" min="0" step="0.01" />
+            <label class="image-picker" id="newFrostingImageLabel" for="newFrostingImage">Attach Image *</label>
+            <input class="image-input" type="file" id="newFrostingImage" accept="image/*" />
+            <button class="btn btn-purple" id="addFrostingBtn" type="button" disabled onclick="addItem('frosting')">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add
+            </button>
+          </div>
+        </div>
+
+        <p class="list-label">Current Frosting Types (<span id="frostingCount">0</span>)</p>
+        <div class="item-list" id="frostingList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Finish Styles</h3>
+
+        <div class="add-form">
+          <label for="newFinish">Add New Finish Style</label>
+          <div class="add-form-row">
+            <input type="text" id="newFinish" placeholder="e.g., Ombre Style" />
+            <input type="number" id="newFinishPrice" placeholder="Price" min="0" step="0.01" />
+            <label class="image-picker" id="newFinishImageLabel" for="newFinishImage">Attach Image *</label>
+            <input class="image-input" type="file" id="newFinishImage" accept="image/*" />
+            <button class="btn btn-purple" id="addFinishBtn" type="button" disabled onclick="addItem('finish')">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add
+            </button>
+          </div>
+        </div>
+
+        <p class="list-label">Current Finish Styles (<span id="finishCount">0</span>)</p>
+        <div class="item-list" id="finishList"></div>
+      </div>
+    </div>
+
+    <div class="note-card">
+      <h4>Note</h4>
+      <p>Changes to frosting types and finish styles will be immediately available for customers when they create new orders.</p>
+    </div>
+  </main>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    let frostingTypes = [];
+    let finishStyles = [];
+    let editingFrosting = null;
+    let editingFinish = null;
+
+    const iconEdit = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+    const iconDelete = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>`;
+    const iconSave = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`;
+    const iconX = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    const iconImage = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
+
+    const navUserLabel = document.getElementById('nav-user-label');
+    const navMenuToggle = document.getElementById('nav-menu-toggle');
+    const navMenu = document.getElementById('nav-menu');
+    const navOverlay = document.getElementById('nav-overlay');
+    const fullStaffName = [localStorage.getItem('staff_first_name') || '', localStorage.getItem('staff_last_name') || ''].filter(Boolean).join(' ');
+    if (fullStaffName) {
+      navUserLabel.lastChild.textContent = ` ${fullStaffName}`;
+    }
+
+    function setNavOpen(isOpen) {
+      document.body.classList.toggle('nav-open', isOpen);
+      navMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    function closeNavMenu() {
+      setNavOpen(false);
+    }
+
+    navMenuToggle.addEventListener('click', () => {
+      setNavOpen(!document.body.classList.contains('nav-open'));
+    });
+
+    navOverlay.addEventListener('click', closeNavMenu);
+    navMenu.querySelectorAll('a, button').forEach(item => {
+      item.addEventListener('click', closeNavMenu);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeNavMenu();
+      }
+    });
+
+    async function logout() {
+      closeNavMenu();
+      try {
+        await fetch(`${BASE_URL}/staff/logout.php`, { method: 'POST', credentials: 'same-origin' });
+      } catch (error) {
+        console.error(error);
+      }
+      localStorage.removeItem('staff_user_id');
+      localStorage.removeItem('staff_first_name');
+      localStorage.removeItem('staff_last_name');
+      window.location.href = 'login.html';
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatPrice(value) {
+      return `P${Number(value || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    async function fetchJson(url, options = {}) {
+      const headers = {
+        'Accept': 'application/json',
+        'X-Portal-Role': 'staff',
+        ...(options.headers || {})
+      };
+      const response = await fetch(url, { credentials: 'same-origin', ...options, headers });
+      const data = await response.json();
+      if (data.status === 'error' && /Unauthorized/i.test(data.message || '')) {
+        throw new Error('Your staff session has expired. Please log in again before saving menu changes.');
+      }
+      return data;
+    }
+
+    async function loadMenu() {
+      try {
+        const data = await fetchJson(`${BASE_URL}/menu/get.php`);
+        if (data.status !== 'success') {
+          throw new Error(data.message || 'Failed to load menu');
+        }
+        frostingTypes = (data.frostings || []).map(item => ({
+          id: item.id ?? item.frosting_id,
+          name: item.name,
+          price: item.price,
+          image_url: item.image_url || '',
+          image_path: item.image_path || ''
+        }));
+        finishStyles = (data.finishes || []).map(item => ({
+          id: item.id ?? item.finish_id,
+          name: item.name,
+          price: item.price,
+          image_url: item.image_url || '',
+          image_path: item.image_path || ''
+        }));
+        render();
+      } catch (error) {
+        console.error(error);
+        document.getElementById('frostingList').innerHTML = '<div class="empty-list">Unable to load menu.</div>';
+        document.getElementById('finishList').innerHTML = '<div class="empty-list">Unable to load menu.</div>';
+      }
+    }
+
+    function renderList(containerId, countId, items, editingIndex, type) {
+      const container = document.getElementById(containerId);
+      document.getElementById(countId).textContent = items.length;
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-list">No items added yet</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item, i) => {
+        const imageMarkup = item.image_url
+          ? `<img src="${escHtml(item.image_url)}" alt="${escHtml(item.name)}">`
+          : `<span>${iconImage}</span>`;
+
+        if (editingIndex === i) {
+          return `
+            <div class="item-row item-row-editing">
+              <div class="item-thumb">${imageMarkup}</div>
+              <div class="item-edit-fields">
+                <input class="item-edit-input" id="editInput-${type}-${item.id}" value="${escHtml(item.name)}" />
+                <input class="item-edit-input" id="editPrice-${type}-${item.id}" type="number" min="0" step="0.01" value="${Number(item.price || 0).toFixed(2)}" />
+                <label class="image-picker image-picker-small" for="editImage-${type}-${item.id}">Change Image</label>
+                <input class="image-input" id="editImage-${type}-${item.id}" type="file" accept="image/*" />
+                ${item.image_url ? `<label class="remove-image-check"><input type="checkbox" id="removeImage-${type}-${item.id}" /> Remove image</label>` : ''}
+              </div>
+              <button class="btn btn-green" type="button" onclick="saveEdit('${type}', ${item.id})">${iconSave}</button>
+              <button class="btn-icon btn-icon-cancel" type="button" onclick="cancelEdit('${type}')">${iconX}</button>
+            </div>`;
+        }
+        return `
+          <div class="item-row">
+            <div class="item-thumb">${imageMarkup}</div>
+            <span class="item-text">${escHtml(item.name)} - ${formatPrice(item.price)}</span>
+            <button class="btn-icon btn-icon-edit" type="button" onclick="startEdit('${type}', ${i})" title="Edit">${iconEdit}</button>
+            <button class="btn-icon btn-icon-delete" type="button" onclick="deleteItem('${type}', ${item.id})" title="Delete">${iconDelete}</button>
+          </div>`;
+      }).join('');
+    }
+
+    function render() {
+      renderList('frostingList', 'frostingCount', frostingTypes, editingFrosting, 'frosting');
+      renderList('finishList', 'finishCount', finishStyles, editingFinish, 'finish');
+    }
+
+    function currentItems(type) {
+      return type === 'frosting' ? frostingTypes : finishStyles;
+    }
+
+    function updateAddButton(type) {
+      const input = document.getElementById(type === 'frosting' ? 'newFrosting' : 'newFinish');
+      const imageInput = document.getElementById(type === 'frosting' ? 'newFrostingImage' : 'newFinishImage');
+      const imageLabel = document.getElementById(type === 'frosting' ? 'newFrostingImageLabel' : 'newFinishImageLabel');
+      const button = document.getElementById(type === 'frosting' ? 'addFrostingBtn' : 'addFinishBtn');
+      button.disabled = !input.value.trim() || !imageInput.files.length;
+      imageLabel.classList.toggle('has-file', imageInput.files.length > 0);
+      imageLabel.textContent = imageInput.files.length ? imageInput.files[0].name : 'Attach Image *';
+    }
+
+    async function saveMenuAction(payload) {
+      const formData = new FormData();
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value !== null && value !== undefined && value !== '') {
+          formData.append(key, value);
+        }
+      });
+      const data = await fetchJson(`${BASE_URL}/staff/menu/manage.php`, {
+        method: 'POST',
+        body: formData
+      });
+      if (data.status !== 'success') {
+        throw new Error(data.message || 'Menu update failed');
+      }
+      await loadMenu();
+    }
+
+    async function addItem(type) {
+      const input = document.getElementById(type === 'frosting' ? 'newFrosting' : 'newFinish');
+      const priceInput = document.getElementById(type === 'frosting' ? 'newFrostingPrice' : 'newFinishPrice');
+      const imageInput = document.getElementById(type === 'frosting' ? 'newFrostingImage' : 'newFinishImage');
+      const button = document.getElementById(type === 'frosting' ? 'addFrostingBtn' : 'addFinishBtn');
+      const name = input.value.trim();
+      const price = priceInput.value.trim();
+      const image = imageInput.files[0] || null;
+      if (!name) return;
+      if (price === '' || Number(price) < 0) {
+        await Swal.fire({ icon: 'warning', title: 'Invalid Price', text: 'Please enter a valid price.', confirmButtonColor: '#6f2da8' });
+        return;
+      }
+      if (!image) {
+        await Swal.fire({ icon: 'warning', title: 'Image Required', text: 'Please attach an image for this menu item.', confirmButtonColor: '#6f2da8' });
+        return;
+      }
+
+      try {
+        button.disabled = true;
+        await saveMenuAction({ action: 'create', type, name, price, image });
+        input.value = '';
+        priceInput.value = '';
+        imageInput.value = '';
+        await Swal.fire({ icon: 'success', title: 'Item Added', text: 'The menu item was added successfully.', confirmButtonColor: '#6f2da8' });
+      } catch (error) {
+        console.error(error);
+        await Swal.fire({ icon: 'error', title: 'Save Failed', text: error.message, confirmButtonColor: '#6f2da8' });
+      } finally {
+        updateAddButton(type);
+      }
+    }
+
+    function startEdit(type, index) {
+      if (type === 'frosting') {
+        editingFrosting = index;
+        editingFinish = null;
+      } else {
+        editingFinish = index;
+        editingFrosting = null;
+      }
+      render();
+    }
+
+    async function saveEdit(type, id) {
+      const input = document.getElementById(`editInput-${type}-${id}`);
+      const priceInput = document.getElementById(`editPrice-${type}-${id}`);
+      const imageInput = document.getElementById(`editImage-${type}-${id}`);
+      const removeImageInput = document.getElementById(`removeImage-${type}-${id}`);
+      const name = input.value.trim();
+      const price = priceInput.value.trim();
+      const image = imageInput.files[0] || null;
+      const remove_image = removeImageInput && removeImageInput.checked ? '1' : '';
+      if (!name) return;
+      if (price === '' || Number(price) < 0) {
+        await Swal.fire({ icon: 'warning', title: 'Invalid Price', text: 'Please enter a valid price.', confirmButtonColor: '#6f2da8' });
+        return;
+      }
+      if (remove_image && !image) {
+        await Swal.fire({ icon: 'warning', title: 'Image Required', text: 'Please attach a replacement image before removing the current one.', confirmButtonColor: '#6f2da8' });
+        return;
+      }
+
+      try {
+        await saveMenuAction({ action: 'update', type, id, name, price, image, remove_image });
+        cancelEdit(type);
+      } catch (error) {
+        console.error(error);
+        await Swal.fire({ icon: 'error', title: 'Save Failed', text: error.message, confirmButtonColor: '#6f2da8' });
+      }
+    }
+
+    function cancelEdit(type) {
+      if (type === 'frosting') editingFrosting = null;
+      else editingFinish = null;
+      render();
+    }
+
+    async function deleteItem(type, id) {
+      const item = currentItems(type).find(entry => String(entry.id) === String(id));
+      const confirmation = await Swal.fire({
+        icon: 'warning',
+        title: 'Delete item?',
+        text: `Remove ${(item && item.name) || 'this item'} from the menu? This action cannot be undone.`,
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+        cancelButtonText: 'Cancel',
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280'
+      });
+
+      if (!confirmation.isConfirmed) return;
+
+      try {
+        Swal.fire({
+          title: 'Deleting Item',
+          text: 'Please wait while we remove the menu item.',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          didOpen: () => Swal.showLoading()
+        });
+        await saveMenuAction({ action: 'delete', type, id });
+        Swal.close();
+        cancelEdit(type);
+        await Swal.fire({
+          icon: 'success',
+          title: 'Item Deleted',
+          text: 'The menu item was removed successfully.',
+          confirmButtonColor: '#6f2da8'
+        });
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        await Swal.fire({ icon: 'error', title: 'Delete Failed', text: error.message, confirmButtonColor: '#6f2da8' });
+      }
+    }
+
+    document.getElementById('newFrosting').addEventListener('keydown', e => { if (e.key === 'Enter') addItem('frosting'); });
+    document.getElementById('newFrostingPrice').addEventListener('keydown', e => { if (e.key === 'Enter') addItem('frosting'); });
+    document.getElementById('newFinish').addEventListener('keydown', e => { if (e.key === 'Enter') addItem('finish'); });
+    document.getElementById('newFinishPrice').addEventListener('keydown', e => { if (e.key === 'Enter') addItem('finish'); });
+    document.getElementById('newFrosting').addEventListener('input', () => updateAddButton('frosting'));
+    document.getElementById('newFrostingImage').addEventListener('change', () => updateAddButton('frosting'));
+    document.getElementById('newFinish').addEventListener('input', () => updateAddButton('finish'));
+    document.getElementById('newFinishImage').addEventListener('change', () => updateAddButton('finish'));
+
+    loadMenu();
+  </script>
+</body>
+</html>

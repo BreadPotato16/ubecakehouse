@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UbeCakeHouse Super Admin - Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" />
+  <link rel="stylesheet" href="../style/base.css" />
+</head>
+<body>
+<div class="admin-layout">
+  <div class="main-content">
+    <header class="topbar">
+      <h2>Admin</h2>
+    </header>
+
+    <main class="page-content space-y-6">
+      <div class="grid-4">
+        <div class="card">
+          <p class="text-muted" style="margin-bottom:8px;">Total reservations</p>
+          <p id="orders-today" style="font-size:40px; font-weight:600; line-height:1; color:var(--text-dark);">0</p>
+        </div>
+        <div class="card">
+          <p class="text-muted" style="margin-bottom:8px;">Completed</p>
+          <p id="pending-count" style="font-size:40px; font-weight:600; line-height:1; color:#3b82f6;">0</p>
+        </div>
+        <div class="card">
+          <p class="text-muted" style="margin-bottom:8px;">In progress</p>
+          <p id="preparing-count" style="font-size:40px; font-weight:600; line-height:1; color:#f97316;">0</p>
+        </div>
+        <div class="card">
+          <p class="text-muted" style="margin-bottom:8px;">Ready for pickup</p>
+          <p id="ready-count" style="font-size:40px; font-weight:600; line-height:1; color:#22c55e;">0</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 style="font-size:20px; font-weight:600;">Recent reservations</h2>
+          <a href="orders.html" class="btn btn-primary">View all reservations</a>
+        </div>
+
+        <div class="table-wrap">
+          <table id="recent-orders-table">
+            <thead>
+              <tr>
+                <th>Reservation ID</th>
+                <th>Customer</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="recent-orders-body">
+              <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);">Loading dashboard...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="../style/layout-fixed.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="../style/datatables-bootstrap.js"></script>
+<script>
+  const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+  const badgeClassMap = {
+    payment_confirmed: 'badge badge-blue',
+    preparing: 'badge badge-yellow',
+    ready: 'badge badge-green',
+    completed: 'badge badge-gray',
+    cancelled: 'badge badge-red',
+    awaiting_payment: 'badge badge-blue'
+  };
+  const statusLabelMap = {
+    payment_confirmed: 'Reservation confirmed',
+    preparing: 'Preparing',
+    ready: 'Ready',
+    completed: 'Completed',
+    cancelled: 'Cancelled',
+    awaiting_payment: 'Awaiting payment'
+  };
+  let dashboardOrders = [];
+
+  function handleUnauthorized(message) {
+    if (message === 'Unauthorized. Please log in.') {
+      window.portalAuthStorage?.clearAuthState();
+      window.location.href = 'login.html';
+      return true;
+    }
+    return false;
+  }
+
+  function formatDate(value) {
+    const date = new Date(String(value).replace(' ', 'T'));
+    if (Number.isNaN(date.getTime())) return 'N/A';
+    return date.toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  function renderSummary(orders) {
+    document.getElementById('orders-today').textContent = orders.length;
+    document.getElementById('pending-count').textContent = orders.filter(order => order.status === 'completed').length;
+    document.getElementById('preparing-count').textContent = orders.filter(order => order.status === 'preparing').length;
+    document.getElementById('ready-count').textContent = orders.filter(order => order.status === 'ready').length;
+  }
+
+  function renderRecentOrders(orders) {
+    window.SuperAdminDataTables.destroy('#recent-orders-table');
+    const tbody = document.getElementById('recent-orders-body');
+
+    if (!orders.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);">No recent reservations found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = orders.map(order => `
+      <tr>
+        <td>CKH-${order.order_id}</td>
+        <td>${order.first_name} ${order.last_name}</td>
+        <td>${order.payment_method || 'N/A'}</td>
+        <td><span class="${badgeClassMap[order.status] || 'badge badge-gray'}">${statusLabelMap[order.status] || order.status}</span></td>
+        <td>${formatDate(order.created_at)}</td>
+      </tr>
+    `).join('');
+    window.SuperAdminDataTables.init('#recent-orders-table');
+  }
+
+  async function loadDashboard() {
+    try {
+      const response = await fetch(`${BASE_URL}/admin/orders/get.php`, {
+        credentials: 'same-origin'
+      });
+      const data = await response.json();
+
+      if (data.status !== 'success') {
+        if (handleUnauthorized(data.message)) return;
+        throw new Error(data.message || 'Unable to load dashboard.');
+      }
+
+      dashboardOrders = data.orders || [];
+      renderSummary(dashboardOrders);
+      renderRecentOrders(dashboardOrders);
+    } catch (error) {
+      console.error(error);
+      document.getElementById('recent-orders-body').innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);">Unable to load dashboard right now.</td></tr>';
+    }
+  }
+
+  loadDashboard();
+  if (window.setupAdminAutoRefresh) {
+    window.setupAdminAutoRefresh(loadDashboard);
+  }
+</script>
+</body>
+</html>

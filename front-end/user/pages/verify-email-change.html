@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirm New Email</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style/verify-style/verify.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+  <nav>
+    <a href="landing.html" class="nav-logo">
+      <div class="logo-icon">UHC</div>
+      UbeCakeHouse
+    </a>
+  </nav>
+
+  <div class="container">
+    <div class="card" id="processing">
+      <div class="spinner"></div>
+      <h1>Confirming Your New Email...</h1>
+      <p>Please wait while we verify your new email address.</p>
+    </div>
+
+    <div class="card" id="verified" style="display:none;">
+      <div class="icon-circle green" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m5 12.5 4.2 4.2L19 7"></path>
+        </svg>
+      </div>
+      <h1>Email Updated!</h1>
+      <p>Your new email address has been verified and is now active on your account.</p>
+      <a href="profile.html" class="btn">Go to Profile</a>
+    </div>
+
+    <div class="card" id="expired" style="display:none;">
+      <div class="icon-circle red" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m7 7 10 10"></path>
+          <path d="m17 7-10 10"></path>
+        </svg>
+      </div>
+      <h1>Link Expired</h1>
+      <p id="error-text">This email-change link is invalid or expired. Please request a new one from your profile.</p>
+      <a href="profile.html" class="btn">Back to Profile</a>
+      <a href="landing.html" class="btn btn-outline">Back to Home</a>
+    </div>
+  </div>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+    const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const params = new URLSearchParams(window.location.search);
+
+    function showState(state) {
+      ['processing', 'verified', 'expired'].forEach(section => {
+        document.getElementById(section).style.display = section === state ? 'block' : 'none';
+      });
+    }
+
+    async function confirmEmailChange() {
+      const token = params.get('token');
+
+      if (!token) {
+        document.getElementById('error-text').textContent = 'Verification token missing. Please request a new email change from your profile.';
+        showState('expired');
+        return;
+      }
+
+      Swal.fire({
+        title: 'Confirming your new email...',
+        text: 'Please wait a moment.',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      try {
+        const response = await fetch(`${BASE_URL}/auth/confirm-email-change.php?token=${encodeURIComponent(token)}`);
+        const data = await response.json();
+
+        Swal.close();
+
+        if (data.status === 'success') {
+          const loggedInCustomerId = localStorage.getItem('customer_id');
+          if (loggedInCustomerId && data.customer_id && loggedInCustomerId === String(data.customer_id)) {
+            localStorage.setItem('email', data.email);
+          }
+
+          showState('verified');
+          return;
+        }
+
+        document.getElementById('error-text').textContent = data.message || 'This email-change link is invalid or expired. Please request a new one from your profile.';
+        showState('expired');
+      } catch (error) {
+        console.error(error);
+        Swal.close();
+        document.getElementById('error-text').textContent = 'Unable to verify your new email right now. Please try again later.';
+        showState('expired');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', confirmEmailChange);
+  </script>
+</body>
+</html>

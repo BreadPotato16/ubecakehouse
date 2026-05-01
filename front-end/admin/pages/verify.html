@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UbeCakeHouse Admin - Verify Account</title>
+  <link rel="stylesheet" href="../style/base.css" />
+</head>
+<body class="login-body">
+  <div class="auth-card" style="margin:48px auto; max-width:520px; text-align:center;">
+    <div id="processing">
+      <h1 class="auth-title">Verifying Your Email</h1>
+      <p class="auth-sub">Please wait while we activate your admin account.</p>
+    </div>
+    <div id="verified" style="display:none;">
+      <h1 class="auth-title">Account Verified</h1>
+      <p class="auth-sub">Your admin account is now verified. You can sign in now.</p>
+      <a href="login.html" class="btn btn-primary" style="justify-content:center;">Go to Admin Login</a>
+    </div>
+    <div id="expired" style="display:none;">
+      <h1 class="auth-title">Verification Failed</h1>
+      <p class="auth-sub" id="error-text">This verification link is invalid or expired.</p>
+      <a href="login.html" class="btn btn-outline" style="justify-content:center;">Back to Login</a>
+    </div>
+  </div>
+
+  <script>
+    const APP_BASE = window.location.pathname.split('/front-end/')[0] || '';
+const BASE_URL = `${window.location.origin}${APP_BASE}/back-end/api`;
+    const params = new URLSearchParams(window.location.search);
+
+    function showState(state) {
+      ['processing', 'verified', 'expired'].forEach(id => {
+        document.getElementById(id).style.display = id === state ? '' : 'none';
+      });
+    }
+
+    async function verifyAccount() {
+      const token = params.get('token');
+
+      if (!token) {
+        document.getElementById('error-text').textContent = 'Verification token missing.';
+        showState('expired');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${BASE_URL}/admin/verify-email.php?token=${encodeURIComponent(token)}`);
+        const data = await response.json();
+
+        if (data.status !== 'success') {
+          document.getElementById('error-text').textContent = data.message || 'This verification link is invalid or expired.';
+          showState('expired');
+          return;
+        }
+
+        showState('verified');
+      } catch (error) {
+        console.error(error);
+        document.getElementById('error-text').textContent = 'Unable to verify your account right now.';
+        showState('expired');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', verifyAccount);
+  </script>
+</body>
+</html>
